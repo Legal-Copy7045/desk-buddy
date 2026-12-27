@@ -5,4 +5,4 @@ weekly_slot: "Sun 03:47"   # STANDARD.md 1.6: any new project
 beyond: []
 exceptions:
   - {rule: "1.4 a missing private-terms list fails the job", reason: "The list hasn't been added to this new repository yet; the job warns until it is. Remove denylist_optional from ci.yml then."}
-  - {rule: "2.3 firmware deployment", reason: "No firmware yet: a release publishes the source only. The signed release path comes with the first firmware."}
+  - {rule: "2.3 firmware deployment", reason: "A release publishes the source only: each owner builds the firmware in ESPHome with their own keys. A signed release path can follow once it has run on hardware."}
