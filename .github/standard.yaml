@@ -1,0 +1,8 @@
+# The project standard this repository follows (github.com/Legal-Copy7045/project-standards).
+standard: 1.7.1
+profile: public
+weekly_slot: "Sun 03:47"   # STANDARD.md 1.6: any new project
+beyond: []
+exceptions:
+  - {rule: "1.4 a missing private-terms list fails the job", reason: "The list hasn't been added to this new repository yet; the job warns until it is. Remove denylist_optional from ci.yml then."}
+  - {rule: "2.3 firmware deployment", reason: "No firmware yet: a release publishes the source only. The signed release path comes with the first firmware."}

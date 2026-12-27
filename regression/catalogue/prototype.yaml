@@ -1,0 +1,6 @@
+# Feature -> the checks that cover it. match: regexes over "<stage>:<check key>".
+- {feature: Every page fits the panel and the phone, match: ['^page:prototype:.*page fits']}
+- {feature: Rooms and the whole-house list, match: ['^page:prototype:.*rooms']}
+- {feature: Smoker changes are proposed then set, match: ['^page:prototype:.*smoker']}
+- {feature: "Holds on garage doors, the lock and messages", match: ['^page:prototype:.*hold']}
+- {feature: Heating dials, match: ['^page:prototype:.*heating']}

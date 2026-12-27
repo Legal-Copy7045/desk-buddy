@@ -1,0 +1,46 @@
+# The project's regression profile (standard section 3.1). The global /regression, /walkthrough and /full-check
+# skills read this file; nothing project-specific lives in the skills.
+name: Desk Buddy
+type: firmware
+ui: true                    # the clickable prototype
+report_tz: America/New_York
+version_file: VERSION
+changelog: CHANGELOG.md
+security_tools: "npm audit --audit-level=high, pip-audit -r requirements-dev.txt"
+roles: [visitor]            # the prototype has no sign-in
+
+stages:
+  ci:
+    prefix: CI
+    commands:
+      - {key: versions, run: "python3 .github/scripts/check_versions.py"}
+      - {key: privacy, run: "BASE=origin/main HEAD=HEAD DEFAULT_BRANCH=main python3 .github/scripts/privacy_guard.py"}
+      - {key: ruff, run: "command -v ruff >/dev/null || exit 77; ruff check .github/scripts regression/run.py regression/test_repo.py", skip_exit: 77}
+      - {key: gitleaks, run: "command -v gitleaks >/dev/null || exit 77; gitleaks git . --redact --no-banner --log-opts=origin/main..HEAD", skip_exit: 77}
+  unit:
+    prefix: UNIT
+    commands:
+      - {key: repo, run: "python3 -m pytest -q -p no:cacheprovider --junitxml={junit} regression/test_repo.py", junit: true}
+  page:
+    prefix: PAGE
+    commands:
+      - {key: prototype, run: "node --test --test-reporter=junit --test-reporter-destination={junit} regression/page/page.test.cjs", junit: true}
+  manual:
+    prefix: MAN
+  walkthrough:
+    prefix: WALK
+    commands:
+      - {key: crawl, run: "node regression/walkthrough.cjs"}
+
+# Changes here make a full check due before the release (STANDARD.md 3.7).
+material_paths: ['^\.github/workflows/', '^\.github/scripts/privacy_guard\.py$', '^firmware/']
+
+walkthrough:
+  ui_paths: ['^prototype/']
+
+reviewers:
+  bugs: "Risky paths: the prototype's dial jobs and holds (garage, lock, everything off, smoker commit)."
+  claims: "Claims are in README.md (see claims.yaml)."
+  exposure: "A public repository of design files: workflows, and anything personal in the prototype or the case files."
+  desktop: "A 7-inch panel with two dials drawn on a page; judge the panel screens and how the dials follow them."
+  phone: "The same panel stacked at 390 px."

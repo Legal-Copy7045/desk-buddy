@@ -1,0 +1,2 @@
+- {feature: Versions and privacy, match: ['^ci:versions', '^ci:privacy']}
+- {feature: Documents and links, match: ['^unit:repo:']}

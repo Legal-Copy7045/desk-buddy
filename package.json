@@ -1,0 +1,8 @@
+{
+  "name": "desk-buddy",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {"test": "node --test regression/page/page.test.cjs"},
+  "devDependencies": {"playwright": "1.63.0"}
+}

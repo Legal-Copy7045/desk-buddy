@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Office desk panel</title>
+<meta name="claude:search" content="Interactive prototype of a desk control panel: a 7-inch touchscreen linked to two round screen dials. Tap a control to put it on a dial, turn and press the dials, adjust a sample smoker cook, heating and car charging, browse cameras, send mesh radio messages, switch lights and devices in every room of a sample house, use music and house pages, and trigger test events such as a doorbell. A dark device on a coral desk; all data is made up. Also a smart home controller mock-up or stream-deck style dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2845c,#3b170c);--ink:light-dark(#1f0e08,#ffe9df);--band:light-dark(#fff4ee,#200c06);--btn:light-dark(#1f0e08,#ffd9c8);--btnink:light-dark(#fff4ee,#2a1007)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #1f0e08}
+.wrap{max-width:1240px;margin:auto;padding:clamp(18px,3vw,36px) max(16px,3vw)}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:600}
+h2{font-size:26px;line-height:1.15;margin:0 0 10px;font-weight:600}
+p{margin:0 0 10px;max-width:66ch}
+/* device */
+.stage{margin:22px 0 26px;display:flex;justify-content:center}
+.dev{width:100%;display:flex;gap:2.2%;align-items:center;padding:1.7%;border-radius:30px;background:linear-gradient(#34363b,#1c1d20);box-shadow:inset 0 2px 0 #5b5e66,inset 0 -3px 0 #0c0c0e,0 26px 0 -8px rgba(40,10,0,.28)}
+.glass{flex:1;background:#050506;border-radius:16px;padding:1.3%}
+.screen{container-type:inline-size;aspect-ratio:16/9;border-radius:7px;overflow:hidden;position:relative;background:#111214;color:#f4f2ef;color-scheme:dark}
+.knobs{width:20%;display:flex;flex-direction:column;gap:22px;align-items:center}
+.kbox{width:100%;text-align:center;color:#d6d3cf;font-size:14px}
+.knob{display:block;width:100%;aspect-ratio:1;border-radius:50%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.knob:active{cursor:grabbing}.knob.dn svg{transform:scale(.97)}
+.knob svg{width:100%;display:block;overflow:visible}
+.kbtn{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.kbtn button{min-height:44px;min-width:44px;padding:0 10px;border-radius:12px;background:#3a3c42;color:#fff;text-align:center}
+.actual .dev{width:auto;display:inline-flex;gap:14px;padding:14px}
+.actual .glass{flex:none;width:calc(155mm*var(--cal) + 16px);padding:8px}.actual .knobs{width:calc(48mm*var(--cal));gap:12px}
+/* screen ui, sized in em from the screen width */
+.ui{position:absolute;inset:0;font-size:1.9cqw;line-height:1.26;display:grid;grid-template-columns:6.4em minmax(0,1fr)}
+.rail{background:#0a0b0c;display:flex;flex-direction:column;justify-content:space-around;padding:.5em 0}
+.rail button{display:grid;justify-items:center;gap:.15em;padding:.45em 0;margin:0 .5em;border-radius:.8em;color:#a9a5a0}
+.rail svg{width:1.75em;height:1.75em}.rail .on{background:#f1eee9;color:#17120f;font-weight:600}
+main{padding:.9em 1.1em;overflow-y:auto;scrollbar-width:none;display:grid;gap:.8em;align-content:stretch}
+main::-webkit-scrollbar{display:none}
+.c{background:#1d1f22;border-radius:1em;padding:.8em 1em}
+.g2{display:grid;grid-template-columns:1fr 1.15fr;gap:.8em}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.7em}
+.g2.e{grid-template-columns:1fr 1fr}.cam2{grid-template-columns:1.9fr 1fr}.car2{grid-template-columns:1.15fr 1fr}.tight .b{min-height:2.15em;padding:.3em .2em;font-size:.95em}.tabs{flex:none;height:2.5em}#main:has(.tabs){grid-template-rows:auto 1fr}#main:has(.ons){grid-template-rows:auto auto 1fr}.tabs .b{padding:.3em .25em}.rms{display:grid;grid-template-columns:14.5em 1fr;gap:.7em}.rl{display:grid;align-content:start}.rl .cur{background:#3a3e45}.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5em}.dc{padding:.5em .7em;display:grid;gap:.4em;align-content:space-between}.dc .b{min-height:2.2em;padding:.3em}.hue .bar i{background:var(--h)!important}
+.sw{flex:none;width:3.3em;height:1.9em;border-radius:1em;background:#4b4f57;position:relative}.sw::after{content:"";position:absolute;top:.25em;left:.25em;width:1.4em;height:1.4em;border-radius:50%;background:#b9b5af}.sw.on{background:#f1eee9}.sw.on::after{left:1.65em;background:#17120f}
+.ons{columns:3;column-gap:.5em}.ons .c{break-inside:avoid;margin-bottom:.5em}.set{display:flex;justify-content:space-between;gap:.7em;align-items:center}.col{display:flex;flex-direction:column;gap:.7em}.row{display:flex;align-items:center;gap:.7em}.sp{justify-content:space-between}.f1{flex:1}
+.dim{color:#b3aea8}.big{font-size:1.35em;font-weight:600;line-height:1.15}.t{font-weight:600;margin-bottom:.35em}
+.clock{font-size:5.6em;line-height:.95;font-weight:300;letter-spacing:-.03em}
+.b{background:#303338;border-radius:.75em;padding:.6em .9em;min-height:2.7em;text-align:center;font-weight:500;position:relative;overflow:hidden}
+.b.on{background:#f1eee9;color:#17120f}.b.y{background:#ffd35c;color:#2a1f00}
+.b[data-hold]::before{content:"";position:absolute;inset:0;background:#ffffff40;transform:scaleX(0);transform-origin:left}
+.b.hold::before{transform:scaleX(1);transition:transform 1s linear}
+.bar{height:.55em;background:#3a3d43;border-radius:1em;position:relative}.bar i{display:block;height:100%;border-radius:1em;background:#d9d4cd}.tp .bar i{background:#ff9a70}.bt .bar i{background:#7fc8ff}.bt .room .bar i{background:#d9d4cd}.bt .room.tp .bar i{background:#ff9a70}
+.bar u{position:absolute;top:-.25em;height:1.05em;width:.18em;background:#fff}
+.item{display:flex;align-items:center;gap:.7em;padding:.45em .6em;border-radius:.7em;width:100%}
+.item+.item{margin-top:.15em}.bt{box-shadow:inset 0 0 0 .16em #7fc8ff}.tp{box-shadow:inset 0 0 0 .16em #ff9a70}.item.bt,.room.tp{background:#34373d}
+[data-c]{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.dl{flex:none;width:2em;height:2em;border-radius:50%;border:.2em solid #6f737b;display:grid;place-content:center;position:relative}.dl::after{content:"";width:.2em;height:.5em;border-radius:1em;background:#a9a5a0;position:absolute;left:50%;top:.18em;margin-left:-.1em}
+.bt>.dl,.bt>.row .dl{background:#7fc8ff;border-color:#7fc8ff}.tp>.dl,.tp>.row .dl{background:#ff9a70;border-color:#ff9a70}.bt .dl::after,.tp .dl::after{background:#17120f}
+.tiles{display:grid;grid-template-columns:1.15fr repeat(3,1fr);gap:.6em}.tile{padding:.65em .8em}.temp{font-size:2.5em;line-height:1;font-weight:300}.pm{display:grid;grid-template-columns:2.7em 1fr 2.7em;align-items:center;text-align:center;margin-top:.35em}.pm .b{padding:0;min-height:2.3em;font-size:1.05em}.new{color:#fff;font-weight:700;background:#0b0c0d;border-radius:.5em;padding:.1em .3em}
+.chart{padding:.4em .5em .2em}.chart svg{display:block;width:100%}.strip{background:#f1eee9;color:#17120f;border-radius:1em;padding:.6em .8em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap}.strip .b{background:#17120f;color:#fff}.strip .b.lt{background:#d5d0c8;color:#17120f}
+#hud{position:absolute;z-index:5;right:0;transform:translateY(-50%);background:var(--dc);color:#17120f;border-radius:1.2em 0 0 1.2em;padding:.7em 1.3em .7em 1.1em;font-size:1.9cqw;line-height:1.1;pointer-events:none;text-align:right}#hud b{font-size:2.6em;font-weight:600;display:block}#hud[hidden]{display:none}
+.pick{position:absolute;inset:0;background:#0b0c0dee;z-index:2;display:grid;align-content:center;gap:1.2em;padding:1.5em;text-align:center;font-size:1.9cqw}.pick>div{display:grid;grid-template-columns:repeat(4,1fr);gap:.8em}.pick button{background:#26282d;border-radius:1.1em;padding:1.1em .3em;display:grid;justify-items:center;gap:.4em;font-size:1.2em}.pick svg{width:2.6em;height:2.6em}.pick .cur{background:#7fc8ff;color:#0c1a24;font-weight:600}
+.dot{width:.75em;height:.75em;border-radius:50%;flex:none;background:#ffd35c}.dot.red{background:#ff5f57}.dot.ok{background:#7fc8ff}
+.art{border-radius:.8em;width:8.4em;flex:none;display:block}
+.room{display:grid;grid-template-columns:2.7em 6.2em 1fr 2.4em;align-items:center;gap:.6em;padding:.22em .5em;border-radius:.7em}
+.room .b{padding:0;min-height:2.1em}
+input[type=range]{width:100%;height:2.4em;accent-color:#d9d4cd;margin:0}.bt input[type=range]{accent-color:#7fc8ff}.tp input[type=range]{accent-color:#ff9a70}
+.screen select{background:#303338;border:0;border-radius:.7em;padding:.55em .6em;width:100%}
+.pop{position:absolute;inset:0;background:#111214;display:grid;grid-template-rows:1fr auto;z-index:3}
+.pop svg{width:100%;height:100%;display:block}.pop .ft{padding:.8em 1.1em;display:flex;gap:.7em;align-items:center;flex-wrap:wrap}
+.toast{position:absolute;right:1em;top:1em;max-width:25em;z-index:4;background:#fff;color:#1d1210;border-radius:1em;padding:.8em 1em;display:flex;gap:.8em;align-items:center}
+.toast .b{background:#1d1210;color:#fff}.leak{background:#e0352b;align-content:center;justify-items:center;text-align:center;padding:2em;grid-template-rows:auto;gap:1em}
+.leak .b{background:#fff;color:#7d130c}
+.sleep{position:absolute;inset:0;background:#000;color:#8d8781;display:grid;place-content:center;text-align:center;width:100%;z-index:2}
+@container(max-width:480px){.ui{font-size:3.85cqw;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.rail{order:2;flex-direction:row}.rail button{margin:0;flex:1}.g2,.g2.e,.g3.w,.cam2,.car2,.rms{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.ons{columns:2}.rl{grid-template-columns:1fr 1fr;gap:.2em}.rail button{font-size:.88em}.pick,#hud{font-size:3.85cqw}.pick>div{grid-template-columns:repeat(3,1fr)}#hud{top:auto!important;bottom:4.6em;transform:none;border-radius:1em 1em 0 0}#hud[data-w=top]{right:auto;left:0}main{align-content:start}.pop{font-size:3.85cqw}}
+@container(min-width:481px){.pop,.toast,.sleep{font-size:2.05cqw}}
+@container(max-width:480px){.toast,.sleep{font-size:3.85cqw}}
+/* below */
+.evs{display:flex;flex-wrap:wrap;gap:10px}
+.evs button,.out{min-height:46px;padding:8px 16px;border-radius:12px;background:var(--btn);color:var(--btnink);font-weight:500}
+.evs button.alt,.out.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.band{background:var(--band)}.cols{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+dl{margin:0;display:grid;grid-template-columns:7.5em 1fr;gap:8px 14px}dt{font-weight:600}dd{margin:0}
+.card{width:calc(85.6mm*var(--cal));height:calc(54mm*var(--cal));max-width:100%;border:2px dashed var(--ink);border-radius:12px;display:grid;place-content:center;text-align:center;margin:14px 0;padding:10px}
+#calr{width:100%;max-width:380px;height:44px;accent-color:#e2572b;display:block}
+#log{min-height:1.5em;margin-top:14px;font-weight:500}
+@media(max-width:900px){.dev{flex-direction:column;border-radius:24px;padding:12px 12px 18px;gap:16px}.glass{flex:none;width:100%;padding:8px}.knobs{width:100%;flex-direction:row;justify-content:center;gap:8%}.kbox{max-width:190px}.cols{grid-template-columns:1fr}.actual .dev{max-width:100%}.actual .glass{max-width:100%}.actual .knobs{width:100%}.actual .kbox{width:calc(48mm*var(--cal))}}
+@media(max-width:560px){.screen{aspect-ratio:3/4.7}}
+@media(prefers-reduced-motion:reduce){.b.hold::before{transition:none;transform:none}}
+</style></head><body>
+<div class="wrap">
+<h1>Office desk panel</h1>
+<p>The screen and dials work together. Coral marks what the top dial controls; blue marks the bottom dial. Drag around a dial or scroll over it to turn it, click to press, or hold it. Everything here is made up and controls nothing.</p>
+<div class="stage" id="stage"><div class="dev">
+<div class="glass"><div class="screen" id="screen"><div class="ui" id="ui"><nav class="rail" id="rail" aria-label="Panel pages"></nav><main id="main"></main></div><div id="over"></div><div id="hud" hidden></div></div></div>
+<div class="knobs" id="knobs"></div></div></div>
+<h2>Make something happen</h2>
+<div class="evs" id="evs"></div><div id="log" role="status"></div>
+</div>
+<div class="band"><div class="wrap cols">
+<section><h2>How the screen and dials connect</h2><dl>
+<dt>Tap a control</dt><dd>Tap a card on the screen and the bottom dial takes it over. Its outline turns blue.</dd>
+<dt>Hold a card</dt><dd>The top dial takes it and keeps it on every page. Hold the top dial to let go.</dd>
+<dt>Top dial</dt><dd>Volume by default. Press to mute; hold to switch to lights or fan. On Rooms, Smoker, Heating, Car and Mesh it takes the second setting, and holding it brings volume back.</dd>
+<dt>Bottom dial</dt><dd>Follows the page. Hold it to choose a page: turn, then press.</dd>
+<dt>Cook changes</dt><dd>Turning only proposes a temperature, and the forecast redraws. Press the dial or tap Set to send it. If you do nothing, it cancels.</dd>
+<dt>Rooms</dt><dd>The top dial walks through the house; press it for that room’s lights. The bottom dial dims whatever you tap.</dd>
+<dt>Pop-ups</dt><dd>The bottom dial moves between the buttons and presses them.</dd></dl>
+<p style="margin-top:14px">With a keyboard: arrow keys turn, Enter presses, H holds.</p></section>
+<section><h2>Is 7 inches big enough?</h2>
+<p>Hold a bank card to the dashed outline and move the slider until they match. Then show the panel at its real size. This works best on a computer.</p>
+<div class="card" id="card">Match a bank card to this outline</div>
+<label for="calr">Outline size</label><input type="range" id="calr" min="0.6" max="1.8" step="0.01" value="1">
+<button class="out" id="act" aria-pressed="false">Show at real size</button> <button class="out alt" id="rst">Reset everything</button></section>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),now=()=>new Date();
+const tm=d=>new Date(d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const ic={home:'M3 11 12 3l9 8v10h-6v-6H9v6H3z',music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',rm:'M4 4h7v7H4zM15 4h5v4h-5zM15 12h5v8h-5zM4 15h7v5H4z',_x:'M3 9h18M5 9v11M19 9v11M13 9v6h6M9 5h6v4H9z',printer:'M4 3h16v18H4zM4 8h16M12 8v4M10 12h4M8 18h8M9 15h6v3H9z',house:'M4 21V7l8-4 8 4v14zM8 21v-8h8v8M8 17h8',smoker:'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9zM5 21h14',heat:'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 9v8',cams:'M3 7h12v10H3zM15 11l6-3v8l-6-3',car:'M3 15v-3l3-1 3-4h7l3 4 2 1v3zM6 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',mesh:'M12 21V11M8 21h8M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 14a7 7 0 0 1 0-10M17 4a7 7 0 0 1 0 10',lab:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.1M8 17h.1',more:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',setup:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6'};
+const PAGES=[['home','Home'],['music','Music'],['rm','Rooms'],['heat','Heating'],['smoker','Smoker'],['house','House'],['cams','Cameras'],['car','Car'],['mesh','Mesh'],['printer','Printer'],['lab','Homelab'],['setup','Setup']];
+/* rooms by floor. kind: L light, C color light, S switch, F fan, B blinds, T TV, P speaker, G garage door, M sound machine.
+   last value: index of the music room, or the shared house setting */
+const FL=[['Main floor',['Living Room','Kitchen','Dining','Hallway','Office','Garage']],['Upstairs',['Bedroom 1','Main bath','Bedroom 2','Bedroom 3','Bedroom 4','Bathroom','Landing','Laundry']],['Basement',['Playroom','Family room','Basement bath','Storage']],['Outdoors',['Porch','Driveway','Deck','Workshop']]];
+const ROOMS=FL.flatMap(f=>f[1]),flOf=n=>FL.findIndex(f=>f[1].includes(n));
+const DEV=`Living Room|Lights|L|1|80,Living Room|Fan|F|0|40,Living Room|TV|T|1,Living Room|Blinds|B|0|0|blinds,Living Room|Speaker|P|1|0|1
+Kitchen|Main lights|L|1|100,Kitchen|Center light|L|1|100,Kitchen|Cabinets|C|1|100,Kitchen|Sink light|L|1|60,Kitchen|Pantry strip|C|0|70,Kitchen|Range hood|F|0|50
+Dining|Main lights|L|1|70,Dining|Center light|L|0|60
+Hallway|Main lights|L|1|50,Hallway|Closet|L|0|100,Hallway|Christmas tree|S|1
+Office|Lights|L|1|70,Office|Floor lamp|C|1|60,Office|Fan|F|0|40,Office|TV|T|0,Office|Speaker|P|1|0|0,Office|Printer light|S|1
+Garage|Lights|S|0,Garage|Door 1|G|0|0|g1,Garage|Door 2|G|0|0|g2
+Bedroom 1|Lights|L|0|50,Bedroom 1|Fan|F|0|40,Bedroom 1|TV|T|0,Bedroom 1|Blinds|B|0|0
+Main bath|Main lights|L|0|80,Main bath|Shower light|L|0|100,Main bath|Left mirror|L|0|70,Main bath|Right mirror|L|0|70,Main bath|Exhaust fan|S|0,Main bath|Speaker|P|1|0|4
+Bedroom 2|Lights|L|1|15,Bedroom 2|Fan|F|0|20,Bedroom 2|Christmas tree|S|1,Bedroom 2|Sound machine|M|1|45
+Bedroom 3|Lights|L|0|40,Bedroom 3|Fan|F|0|20,Bedroom 3|Nightstand|C|0|30,Bedroom 3|Sound machine|M|1|30
+Bedroom 4|Lights|L|0|70,Bedroom 4|Fan|F|0|40
+Bathroom|Lights|L|0|80,Bathroom|Shower light|L|0|100
+Landing|Stairs|L|0|70,Landing|Hall lights|L|1|5
+Laundry|Lights|L|0|100
+Playroom|Lights|L|0|80
+Family room|Main lights|L|0|70,Family room|Center lights|L|0|70,Family room|Stairs|L|1|100,Family room|Bar lights|L|0|60,Family room|Christmas tree|C|1|100,Family room|Speaker|P|1|0|2
+Basement bath|Vanity lights|L|0|80,Basement bath|Shower light|L|0|100,Basement bath|Exhaust fan|S|0
+Storage|Lights|S|0,Storage|Dehumidifier|A|1
+Porch|Porch light|S|1|0|porch,Porch|Christmas lights|S|1|0|xmas,Porch|Roofline lights|C|0|100
+Driveway|Yard lamp|L|1|100
+Deck|String lights|S|0,Deck|Speaker|P|1|0|3
+Workshop|Main lights|S|0,Workshop|Workbench|L|0|100,Workshop|Alley lights|S|0,Workshop|Fan|F|0|40,Workshop|TV|T|0,Workshop|Speaker|P|1|0|5`.split(/[,\n]/).map((x,i)=>{const[r,n,k,on,v,ref]=x.split('|');return{i,id:'d'+i,r,n,k,on:+on,v:+v||0,ref}});
+const find=(r,n)=>DEV.find(d=>d.r===r&&d.n===n),OL=find('Office','Lights'),OF=find('Office','Fan'),AL={light:OL.id,fan:OF.id,vol:find('Office','Speaker').id,blinds:find('Living Room','Blinds').id};
+const CAMS=['Front door','Garage door 2','Garage door 1','Driveway','Side gate','Back door','Backyard'],WHO=['Everyone nearby','Garage node','Truck radio','Ridge relay','Jordan'],SAY=['On my way','Dinner’s ready','Can you call me?','All good here','Radio check'],SETS={home:[69,74],sleep:[66,76],away:[62,80]};
+const TEMPS=[['Living Room',68,0],['Office',68,1],['Bedroom 1',67,0],['Bedroom 2',66,0],['Bedroom 3',66,0],['Bedroom 4',67,0],['Basement',64,0]];
+const TR=[['Snow on the Porch','The Lakeview Trio',214],['Paper Lanterns','Hollis Grey',187],['Long Way to Hillcrest','Northbound Radio',241],['Copper Kettle','June & the Parlor',198]];
+const FAV=['Christmas jazz','Morning mix','Classic rock','Focus piano','Sing-along','Local radio'];
+const SPD=['Silent','Standard','Sport','Ludicrous'],HUES=[['Warm white',38,60],['Daylight',210,25],['Red',4,85],['Orange',24,95],['Gold',46,95],['Pink',330,80],['Purple',275,70],['Blue',220,90],['Aqua',185,80]];
+const fresh=()=>{const n=Date.now();return{page:'home',asleep:false,meeting:false,topMode:0,grp:false,room:0,pick:0,bind:{rm:OL.id},pin:null,nav:null,dsel:0,food:0,foodTop:true,pend:{},
+cook:{on:true,pit:248,tgt:250,prog:'run',turbo:false,start:n-7.5*36e5,serve:n+4*36e5,foods:[{n:'Brisket',t:171,g:203,k:327,w:true,h:[[0,40],[.22,105],[.45,152],[.62,159],[.8,162],[1,171]],c:'#ffd35c'},{n:'Pork',t:164,g:198,k:360,w:false,h:[[0,40],[.25,98],[.5,145],[.7,157],[1,164]],c:'#ff8fb0'},{n:'Sausages',t:128,g:165,k:140,w:false,h:[[.78,42],[.88,92],[1,128]],c:'#b9e07a'}]},
+rooms:[['Office',28,60,1],['Living Room',32,65,1],['Family room',20,55,0],['Deck',25,50,0],['Main bath',18,45,0],['Workshop',22,60,0]].map(([n,v,max,on])=>({n,v,max,on:!!on,mute:false})),
+play:true,tr:0,pos:62,fav:0,dv:DEV.map(d=>({on:!!d.on,v:d.v,h:0})),rm:ROOMS.indexOf('Office'),fl:0,
+print:{on:true,paused:false,pct:64,end:n+83*6e4,spd:1},chime:true,
+house:{g1:false,g2:true,blinds:0,lock:true,xmas:true,porch:true},
+al:[{id:'g',s:'y',t:'Garage door 2 is open',d:'For 22 minutes',go:'house'},{id:'w',s:'ok',t:'Washer has finished',d:'10 minutes ago'},{id:'c',s:'y',t:'Printer is low on cyan toner',d:'20% left'}],
+th:{heat:69,cool:74,mode:'auto',set:'home',fan:false,hold:false},cam:0,camLight:false,car:{lim:80,amps:40,on:true,lock:true,warm:false},who:1,say:0,
+msgs:[{w:'Ridge relay',t:'Snow starting up here',h:n-26*6e4},{w:'You',t:'All good here',h:n-21*6e4},{w:'Truck radio',t:'Leaving now, 25 minutes out',h:n-9*6e4}],
+meet:n+35*6e4,cfg:{top:'auto',bot:'auto',hide:[],pops:{door:true,print:true,meet:true}},pop:null,toast:null}};
+let S=fresh(),holding=false,drag=false,saved=null;
+const KEY='deskpanel-setup';
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.cfg){Object.assign(S.cfg,j.cfg);(j.max||[]).forEach((m,i)=>S.rooms[i]&&(S.rooms[i].max=m))}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg:S.cfg,max:S.rooms.map(r=>r.max)}))}catch{}};
+const log=t=>$('log').textContent=t;
+const wrapi=(i,d,n)=>(i+d+n)%n;
+const setV=(r,v)=>{r.v=clamp(Math.round(v),0,r.max);r.mute=false};
+const playing=()=>S.play?S.rooms.filter(r=>r.on):[];
+/* knob jobs: each returns what the round screen shows, and what turn and press do */
+const volJob=(r,label)=>({c:'#ff9a70',l:label||r.n,v:r.mute?'Mute':r.v,p:r.mute?0:r.v,lim:r.max,sub:'Volume',turn:d=>setV(r,r.v+d*2),press:()=>r.mute=!r.mute});
+const near=(b,x)=>Math.round(b/5)*5+x*5;
+const ck=()=>S.cook,pitT=()=>S.pend.pit??ck().tgt,foodT=i=>S.pend['f'+i]??ck().foods[i].g;
+/* sample forecast: food warms toward the pit temperature, a little faster when wrapped */
+const need=(i,P,G)=>{const f=ck().foods[i];return f.t>=G?0:P<=G+1?Infinity:f.k*(f.w?1:1.18)*Math.log((P-f.t)/(P-G))};
+const ready=(i,P,G)=>{const m=need(i,P,G);return m===Infinity||m>1440?'Won’t get there':m<1?'Ready':tm(Date.now()+m*6e4)};
+let pt=0;const propose=(id,v,cur)=>{if(v===cur)delete S.pend[id];else S.pend[id]=v;clearTimeout(pt);pt=setTimeout(()=>{if(Object.keys(S.pend).length){S.pend={};log('Nothing was pressed, so the cook stayed as it was.');render()}},12000)};
+const commit=id=>{for(const k of id?[id]:Object.keys(S.pend)){const v=S.pend[k];if(v===undefined)continue;if(k==='pit'){ck().tgt=v;if(ck().prog==='run')ck().prog='pause'}else ck().foods[+k[1]].g=v;delete S.pend[k];log(k==='pit'?`Pit set to ${v}°F. The cook program pauses, as it does on your controller.`:`${ck().foods[+k[1]].n} target set to ${v}°F.`)}};
+const foodJob=i=>{const f=ck().foods[i],id='f'+i,p=S.pend[id];return{l:f.n,v:foodT(i)+'°F',p:(foodT(i)-100)/1.1,now:(f.t-100)/1.1,sub:p?'Press to set':'Now '+Math.round(f.t)+'°F',turn:d=>{if(ck().on)propose(id,clamp(foodT(i)+d,100,210),f.g)},press:()=>p?commit(id):S.food=(S.food+1)%3}};
+const setT=(h,c)=>{const t=S.th;if(h){t.heat=clamp(h,55,80);if(t.mode==='auto')t.cool=Math.max(t.cool,t.heat+5)}else{t.cool=clamp(c,60,85);if(t.mode==='auto')t.heat=Math.min(t.heat,t.cool-5)}t.hold=true};
+const clearHold=()=>{const t=S.th;t.hold=false;[t.heat,t.cool]=SETS[t.set]};
+/* one way to read, switch and dim any device in any room */
+const isL=d=>d.k==='L'||d.k==='C'||(d.k==='S'&&/light|lamp|tree/i.test(d.n));
+const on=d=>d.k==='P'?S.play&&S.rooms[d.ref].on:d.k==='B'?lv(d)>0:d.ref?!!S.house[d.ref]:S.dv[d.i].on;
+const lv=d=>d.k==='P'?S.rooms[d.ref].v:d.k==='B'&&d.ref?S.house.blinds:S.dv[d.i].v;
+const say=d=>d.k==='P'?(S.rooms[d.ref].mute?'Muted':on(d)?'Volume '+lv(d):'Not playing'):d.k==='B'?(lv(d)?lv(d)+'% open':'Closed'):d.k==='G'?(on(d)?'Open':'Closed'):!on(d)?'Off':d.k==='M'?'Volume '+lv(d):'LCF'.includes(d.k)?lv(d)+'%':'On';
+function sw(d,v=!on(d)){if(d.k==='P'){const r=S.rooms[d.ref];if(v){r.on=true;S.play=true}else r.on=false}else if(d.k==='B')setLv(d,v?100:0);else if(d.ref)S.house[d.ref]=v;else S.dv[d.i].on=v}
+function setLv(d,v){if(d.k==='P')setV(S.rooms[d.ref],v);else if(d.k==='B'){v=clamp(v,0,100);if(d.ref)S.house.blinds=v;else S.dv[d.i].v=v}else{const x=S.dv[d.i];x.on=true;x.v=clamp(v,d.k==='F'?10:5,100)}}
+const devJob=d=>{if(d.k==='P')return volJob(S.rooms[d.ref],d.r==='Office'?'Office':d.r);const g=d.k==='G',lvl='LCFBM'.includes(d.k),w=say(d);return{l:d.r,v:w.replace('Volume ','').replace(' open',''),p:lvl?(on(d)?lv(d):0):on(d)?100:0,sub:g?'Hold on the screen':d.n,turn:x=>{if(lvl)setLv(d,(on(d)||d.k==='B'?lv(d):0)+x*(d.k==='B'||d.k==='F'?10:5));else if(!g)sw(d,x>0)},press:()=>{if(!g)sw(d)}}};
+const inR=n=>DEV.filter(d=>d.r===n),litR=n=>inR(n).some(d=>isL(d)&&on(d));
+const roomL=n=>{const v=!litR(n);inR(n).filter(d=>isL(d)&&(!v||d.n!=='Christmas tree')).forEach(d=>sw(d,v))};
+/* counts as "on" for the whole-house list; doors have their own alerts */
+const onNow=()=>DEV.filter(d=>d.k!=='G'&&d.k!=='B'&&d.k!=='M'&&on(d));
+const setRm=i=>{S.rm=i;S.fl=flOf(ROOMS[i]);S.bind.rm=inR(ROOMS[i])[0].id};
+const keep=()=>({dv:S.dv.map(x=>({...x})),h:{...S.house},m:S.rooms.map(x=>x.on),p:S.play});let undo=null;
+const offAll=a=>{undo=keep();a.forEach(d=>sw(d,false))};
+let cmt=0,camLive=false;const setCam=i=>{S.cam=i;camLive=false;clearTimeout(cmt);cmt=setTimeout(()=>{camLive=true;if(S.page==='cams')render()},1100)};
+const OLd=()=>S.dv[OL.i];
+const JOB={
+pit:['Smoker pit',()=>{const c=ck();return{l:'Smoker pit',v:c.on?pitT()+'°F':'Off',p:c.on?(Math.sqrt(pitT()-200)/22.4)*100:0,now:c.on?Math.sqrt(Math.max(0,c.pit-200))/22.4*100:0,sub:!c.on?'Start at the grill':S.pend.pit?'Press to set':'Now '+Math.round(c.pit)+'°F',turn:d=>{if(c.on)propose('pit',clamp(near(pitT(),d),200,700),c.tgt)},press:()=>commit('pit')}}],
+f0:['',()=>foodJob(0)],f1:['',()=>foodJob(1)],f2:['',()=>foodJob(2)],
+scrub:['',()=>({l:'Song position',v:Math.floor(S.pos/60)+':'+String(S.pos%60).padStart(2,'0'),p:S.pos/TR[S.tr][2]*100,sub:S.play?'Press to pause':'Press to play',turn:d=>S.pos=clamp(S.pos+d*5,0,TR[S.tr][2]-1),press:()=>S.play=!S.play})],
+spd:['',()=>({l:'Print speed',v:SPD[S.print.spd],p:(S.print.spd+1)*25,sub:'Press for standard',turn:d=>S.print.spd=clamp(S.print.spd+d,0,3),press:()=>S.print.spd=1})],
+rooms:['',()=>{const r=S.rooms[S.room];return{l:'Room',v:r.n,p:(S.room+1)/S.rooms.length*100,sub:r.on?'Press to remove':'Press to add',turn:d=>S.room=wrapi(S.room,d,S.rooms.length),press:()=>r.on=!r.on}}],
+al:['',()=>{const n=S.al.length;if(!n)return{l:'Needs you',v:'Clear',p:100,sub:'Nothing waiting',turn(){},press(){}};S.pick=clamp(S.pick,0,n-1);const a=S.al[S.pick];return{l:'Needs you',v:(S.pick+1)+'/'+n,p:(S.pick+1)/n*100,sub:a.go?'Press to open':'Press to clear',turn:d=>S.pick=clamp(S.pick+d,0,n-1),press:()=>{if(a.go)ACT.go(a.go);else S.al.splice(S.pick,1)}}}],
+vol:['Office volume',()=>volJob(S.rooms[0])],
+light:['Office lights',()=>devJob(OL)],fan:['Office fan',()=>devJob(OF)],
+rm:['',()=>({l:'Room',v:ROOMS[S.rm],p:(S.rm+1)/ROOMS.length*100,sub:litR(ROOMS[S.rm])?'Press: lights off':'Press: lights on',turn:d=>setRm(wrapi(S.rm,d,ROOMS.length)),press:()=>roomL(ROOMS[S.rm])})],
+heat:['Heating: warm to',()=>{const t=S.th,x=t.mode==='cool'||t.mode==='off';return{l:'Heat to',v:x?'Off':t.heat+'°F',p:x?0:(t.heat-55)/.3,now:(68-55)/.3,sub:t.hold?'Press for schedule':'Now 68°F',turn:d=>{if(!x)setT(t.heat+d,0)},press:clearHold}}],
+cool:['Heating: cool to',()=>{const t=S.th,x=t.mode==='heat'||t.mode==='off';return{l:'Cool to',v:x?'Off':t.cool+'°F',p:x?0:(t.cool-55)/.3,now:(68-55)/.3,sub:t.hold?'Press for schedule':'Now 68°F',turn:d=>{if(!x)setT(0,t.cool+d)},press:clearHold}}],
+cam:['',()=>({l:'Camera',v:CAMS[S.cam],p:(S.cam+1)/CAMS.length*100,sub:'Press for light',turn:d=>setCam(wrapi(S.cam,d,CAMS.length)),press:()=>S.camLight=!S.camLight})],
+lim:['',()=>({l:'Charge to',v:S.car.lim+'%',p:S.car.lim,now:78,sub:S.car.on?'Press to stop':'Press to charge',turn:d=>S.car.lim=clamp(S.car.lim+d*5,50,100),press:()=>S.car.on=!S.car.on})],
+amps:['',()=>({l:'Charger',v:S.car.amps+' A',p:(S.car.amps-6)/42*100,sub:'Charging rate',turn:d=>S.car.amps=clamp(S.car.amps+d*2,6,48),press:()=>S.car.amps=40})],
+who:['',()=>({l:'Send to',v:WHO[S.who].split(' ')[0],p:(S.who+1)/WHO.length*100,sub:S.who?'One radio':'Public channel',turn:d=>S.who=wrapi(S.who,d,WHO.length),press(){}})],
+say:['',()=>({l:'Message '+(S.say+1),v:SAY[S.say],p:(S.say+1)/SAY.length*100,sub:'Then hold Send',turn:d=>S.say=wrapi(S.say,d,SAY.length),press(){}})],
+blinds:['Living room blinds',()=>devJob(find('Living Room','Blinds'))],
+track:['Skip tracks',()=>({c:'#ff9a70',l:'Track',v:(S.tr+1)+'/'+TR.length,p:(S.tr+1)/TR.length*100,sub:S.play?'Playing':'Paused',turn:d=>{S.tr=wrapi(S.tr,d,TR.length);S.pos=0},press:()=>S.play=!S.play})]};
+const DEF={home:'al',music:'rooms',rm:OL.id,smoker:'pit',printer:'spd',house:AL.blinds,heat:'heat',cams:'cam',car:'lim',mesh:'say',lab:'track',setup:'track'},TOPD={smoker:()=>'f'+S.food,heat:()=>'cool',car:()=>'amps',mesh:()=>'who',rm:()=>'rm'},TOPS=/^(f\d|rm|cool|amps|who)$/;
+const show=()=>PAGES.filter(p=>!S.cfg.hide.includes(p[0]));
+const POPS={door:()=>[['px','Close'],['t,porch','Porch light '+(S.house.porch?'on':'off')]],leak:()=>[['px','I’ve seen it']]};
+function jobId(w){const id=jobRaw(w);return AL[id]||id}
+function jobRaw(w){
+ if(w==='bot')return S.cfg.bot!=='auto'?S.cfg.bot:S.bind[S.page]||DEF[S.page];
+ if(S.pin)return S.pin;if(S.cfg.top!=='auto')return S.cfg.top;
+ if(S.page==='music')return S.grp?'group':'room';
+ if(TOPD[S.page]&&S.foodTop)return TOPD[S.page]();
+ return['vol','light','fan'][S.topMode]}
+function job(w){
+ if(w==='bot'&&S.pop){const o=POPS[S.pop]();S.dsel=clamp(S.dsel,0,o.length-1);const c=o[S.dsel];return{l:S.pop==='door'?'Front door':'Water leak',v:c[1].replace(/ (on|off)$/,''),p:(S.dsel+1)/o.length*100,sub:'Press to choose',turn:d=>S.dsel=clamp(S.dsel+d,0,o.length-1),press:()=>run(c[0])}}
+ if(w==='bot'&&S.nav!==null){const v=show();S.nav=clamp(S.nav,0,v.length-1);return{l:'Go to',v:v[S.nav][1],p:(S.nav+1)/v.length*100,sub:'Press to open',turn:d=>{S.nav=wrapi(S.nav,d,v.length);navT()},press:()=>ACT.go(v[S.nav][0])}}
+ const id=jobId(w);if(id==='room')return volJob(S.rooms[S.room]);
+ if(id==='group'){const g=S.rooms.filter(r=>r.on);if(!g.length)return volJob(S.rooms[S.room]);const a=Math.round(g.reduce((s,r)=>s+r.v,0)/g.length),mu=g.every(r=>r.mute);
+  return{l:'Whole group',v:mu?'Mute':a,p:mu?0:a,sub:g.length+(g.length>1?' rooms':' room'),turn:d=>g.forEach(r=>setV(r,r.v+d*2)),press:()=>g.forEach(r=>r.mute=!mu)}}
+ return JOB[id][1]()}
+const col=(w,j)=>j.own?j.c:w==='top'?'#ff9a70':'#7fc8ff';
+for(const d of DEV)JOB[d.id]=['',()=>devJob(d)];
+/* outline class for a control that a dial is holding */
+const lk=id=>jobId('bot')===id&&S.nav===null&&!S.pop?'bt':jobId('top')===id?'tp':'';
+const dl=(id,n)=>`<button class="dl" data-b="${id}" aria-label="Put ${n} on the bottom dial"></button>`;
+const dlT=(id,n)=>`<button class="dl" data-b="${id}" aria-label="Put ${n} on the top dial"></button>`;
+const pmr=(id,t)=>`<div class="pm">${B('nd,'+id+',-1','−',0,'aria-label="Lower"')}<span>${t}</span>${B('nd,'+id+',1','+',0,'aria-label="Raise"')}</div>`;
+let nt=0,ut=0;const navT=()=>{clearTimeout(nt);nt=setTimeout(()=>{if(S.nav!==null){S.nav=null;render()}},9000)};
+/* a control that isn't on this page slides out beside its dial */
+function hud(w){const id=jobId(w),h=$('hud');if(asleep()||(w==='bot'&&(S.nav!==null||S.pop))||(!S.pop&&($('main').querySelector(`[data-c="${id}"]`)||id==='room'||id==='group'))){h.hidden=true;return}
+ const j=job(w);h.innerHTML=j.l+`<b>${j.v}</b>`;h.style.setProperty('--dc',w==='top'?'#ff9a70':'#7fc8ff');h.dataset.w=w;h.style.top=w==='top'?'24%':'76%';h.hidden=false;clearTimeout(ut);ut=setTimeout(()=>h.hidden=true,1500)}
+/* knobs */
+const rot={top:0,bot:0};
+$('knobs').innerHTML=['top','bot'].map(w=>`<div class="kbox"><div class="knob" id="k-${w}" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"></div><div class="kbtn"><button data-k="${w},-1" aria-label="Turn ${w==='top'?'top':'bottom'} dial left">◀</button><button data-k="${w},1" aria-label="Turn ${w==='top'?'top':'bottom'} dial right">▶</button><button data-k="${w},h">Hold</button></div></div>`).join('');
+function drawK(w){const j=job(w),R=66,L=2*Math.PI*R,v=String(j.v),fs=v.length>8?17:v.length>5?21:v.length>3?27:38,el=$('k-'+w);
+ const arc=(p,c)=>`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L*.75*p/100} ${L}" transform="rotate(135 100 100)"/>`;
+ const la=(135+270*(j.lim||0)/100)*Math.PI/180;
+ el.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="m${w}" x2="0" y2="1"><stop stop-color="#f1f2f4"/><stop offset="1" stop-color="#7f838b"/></linearGradient></defs><ellipse cx="100" cy="110" rx="96" ry="94" fill="#08080a"/><circle cx="100" cy="100" r="96" fill="url(#m${w})"/><g transform="rotate(${rot[w]} 100 100)"><circle cx="100" cy="100" r="91" fill="none" stroke="#5e626a" stroke-width="8" stroke-dasharray="2.4 2.4"/><rect x="97" y="5" width="6" height="14" rx="3" fill="${w==='top'?'#e2572b':'#1d7fc4'}"/></g><circle cx="100" cy="100" r="81" fill="#050506"/>${arc(100,'#2b2d31')}${asleep()?'':(j.p>0?arc(clamp(j.p,0,100),col(w,j)):'')+(j.now!==undefined?`<circle cx="100" cy="100" r="56" fill="none" stroke="#d9d4cd" stroke-width="3" stroke-dasharray="${2*Math.PI*56*.75*clamp(j.now,0,100)/100} 999" transform="rotate(135 100 100)"/>`:'')+(j.lim?`<circle cx="${100+R*Math.cos(la)}" cy="${100+R*Math.sin(la)}" r="4.5" fill="#fff"/>`:'')+`<g text-anchor="middle" font-family="Outfit,sans-serif" fill="#fff"><text x="100" y="74" font-size="13" fill="#c9c5c0">${j.l}</text><text x="100" y="${100+fs*.36}" font-size="${fs}" font-weight="600">${v}</text><text x="100" y="134" font-size="12" fill="#c9c5c0">${j.sub}</text></g>`}</svg>`;
+ el.setAttribute('aria-label',(w==='top'?'Top':'Bottom')+' dial: '+j.l);el.setAttribute('aria-valuenow',Math.round(clamp(j.p,0,100)));el.setAttribute('aria-valuetext',v+', '+j.sub)}
+const asleep=()=>S.asleep&&!S.pop;
+function wake(){if(S.asleep){S.asleep=false;return true}}
+function turn(w,d){rot[w]+=d*12;if(!wake())job(w).turn(d);render();hud(w)}
+function press(w){if(!wake())job(w).press();render();hud(w)}
+function hold(w){if(!wake()){if(w==='bot'){if(S.pop)return;S.nav=S.nav===null?Math.max(0,show().findIndex(p=>p[0]===S.page)):null;navT()}
+ else if(S.pin){S.pin=null;log('The top dial has let go.')}
+ else if(S.cfg.top!=='auto')log('Hold does nothing while the top dial has a fixed job.');
+ else if(S.page==='music')S.grp=!S.grp;else if(TOPD[S.page])S.foodTop=!S.foodTop;else S.topMode=(S.topMode+1)%3}render();hud(w)}
+for(const w of['top','bot']){const el=$('k-'+w);let a0=0,acc=0,moved=0,t=0,held=false,on=false,wa=0;
+ const ang=e=>{const b=el.getBoundingClientRect();return Math.atan2(e.clientY-b.y-b.height/2,e.clientX-b.x-b.width/2)*180/Math.PI};
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);on=true;a0=ang(e);acc=moved=0;held=false;el.classList.add('dn');t=setTimeout(()=>{if(moved<8){held=true;hold(w)}},650)});
+ el.addEventListener('pointermove',e=>{if(!on||held)return;const a=ang(e);let d=a-a0;if(d>180)d-=360;if(d<-180)d+=360;a0=a;acc+=d;moved+=Math.abs(d);if(moved>=8)clearTimeout(t);while(Math.abs(acc)>=14){const s=Math.sign(acc);acc-=14*s;turn(w,s)}});
+ const up=ok=>{if(!on)return;on=false;clearTimeout(t);el.classList.remove('dn');if(ok&&!held&&moved<8)press(w)};
+ el.addEventListener('pointerup',()=>up(true));el.addEventListener('pointercancel',()=>up(false));
+ el.addEventListener('wheel',e=>{e.preventDefault();wa+=e.deltaY;if(Math.abs(wa)>=30){turn(w,wa<0?1:-1);wa=0}},{passive:false});
+ el.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();turn(w,d)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();press(w)}else if(e.key.toLowerCase()==='h')hold(w)})}
+$('knobs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const[w,d]=b.dataset.k.split(',');d==='h'?hold(w):turn(w,+d)}});
+/* pages */
+const B=(a,t,on,x='')=>`<button class="b ${on?'on':''}" data-a="${a}" ${x}>${t}</button>`;
+const H=(a,t)=>`<button class="b" data-hold="${a}">${t}</button>`;
+const art=i=>{const c=[['#264a73','#f6f1e4','#ff9a70'],['#7a2442','#ffd35c','#ff7a6b'],['#1f6470','#ffc9b0','#fff'],['#a4502a','#ffe2b8','#3b170c']][i];return`<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><path fill="${c[0]}" d="M0 0h100v100H0z"/><circle cx="${62-i*8}" cy="36" r="${20+i*3}" fill="${c[1]}"/><path d="M0 ${70-i*4}Q28 ${44+i*6} 54 70T100 62V100H0z" fill="${c[2]}"/><path d="M0 84Q40 66 100 86V100H0z" fill="${c[0]}"/></svg>`};
+const bar=(p,lim)=>`<div class="bar"><i style="width:${p}%"></i>${lim?`<u style="left:${lim}%"></u>`:''}</div>`;
+const mins=t=>Math.max(0,Math.round((t-Date.now())/6e4)),dur=m=>m>59?Math.floor(m/60)+'h '+m%60+'m':m+' min';
+const V={
+home(){const d=now(),p=S.print,names=playing().map(r=>r.n);return`<div class="g2"><div class="col"><div><div class="clock" data-clock>${tm(d).replace(/ .*/,'')}</div><div class="big dim" style="font-weight:400">${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div></div>
+<div class="c"><div class="row sp"><span class="big">33°F</span><span>Partly cloudy</span></div><div class="dim">High 38°, low 26°. Snow after 9 PM</div></div>
+<div class="c"><div class="dim">${S.meeting?'In a meeting':'Next meeting in '+dur(mins(S.meet))}</div><div class="big">Project review</div><div style="margin-top:.5em">${B('meet',S.meeting?'End meeting mode':'Start meeting mode',S.meeting,'style="width:100%"')}</div></div><div class="c"><button class="row sp" data-a="allon" style="width:100%;padding:.15em 0"><span class="dim">On now</span><b>${onNow().length} things in ${new Set(onNow().map(d=>d.r)).size} rooms</b></button><div class="row sp"><span class="dim">Drive to work</span><span>24 min</span></div><div class="row sp"><span class="dim">Home team</span><span>Next game 1:00 PM</span></div></div></div>
+<div class="col"><div class="c f1" data-c="al"><div class="row sp t"><span>Needs you</span></div>${S.al.map((a,i)=>`<button class="item ${i===S.pick?lk('al'):''}" data-a="al,${i}"><span class="dot ${a.s}"></span><span class="f1"><b style="font-weight:600">${a.t}</b><br><span class="dim">${a.d}</span></span></button>`).join('')||'<div class="big dim" style="padding:1em 0">All clear</div>'}</div>
+<div class="c"><button data-a="go,printer" style="width:100%"><div class="row sp"><b>3D print</b><span>${p.on?(p.paused?'Paused':'Done at '+tm(p.end)):'Finished'}</span></div>${bar(p.pct)}</button><div style="height:.6em"></div><button data-a="go,smoker" style="width:100%"><div class="row sp"><b>Smoker</b><span>${ck().on?'Brisket '+Math.round(ck().foods[0].t)+'°F, ready '+ready(0,ck().tgt,ck().foods[0].g):'Off'}</span></div>${bar(clamp((ck().foods[0].t-40)/(ck().foods[0].g-40)*100,0,100))}</button><div style="height:.6em"></div><div class="row sp"><b>Car</b><span>78%${S.car.on?', charging to '+S.car.lim+'%':''}</span></div>${bar(78)}</div>
+<div class="c row"><button class="f1" data-a="go,music"><b>${TR[S.tr][0]}</b><br><span class="dim">${names.length?names.join(', '):S.play?'No rooms selected':'Paused'}</span></button>${B('play',S.play?'Pause':'Play')}</div></div></div>`},
+music(){const t=TR[S.tr];return`<div class="g2"><div class="col"><div class="row">${art(S.tr)}<div><div class="big">${t[0]}</div><div class="dim">${t[1]}</div><div class="dim">${FAV[S.fav]}</div></div></div>
+<div class="row ${lk('scrub')}" data-c="scrub" style="border-radius:.8em;padding:.35em .5em"><div class="bar f1"><i data-pos style="width:${S.pos/t[2]*100}%"></i></div>${dl('scrub','song position')}</div><div class="g3">${B('prev','Back')}${B('play',S.play?'Pause':'Play',S.play)}${B('next','Next')}</div>
+<div class="t" style="margin:.2em 0 0">Favorites</div><div class="g3" style="grid-template-columns:1fr 1fr;gap:.5em">${FAV.map((f,i)=>B('fav,'+i,f,i===S.fav)).join('')}</div></div>
+<div class="col"><div class="c f1 ${lk('rooms')}" data-c="rooms" style="padding:.7em .5em"><div class="row sp t" style="padding:0 .5em"><span>Rooms</span><span class="dim" style="font-weight:400">Dot marks the volume limit</span></div>${S.rooms.map((r,i)=>`<div class="room ${S.grp?(r.on?'tp':''):i===S.room&&jobId('top')==='room'?'tp':''}">${B('grp,'+i,r.on?'✓':'+',r.on,`aria-label="${r.on?'Remove':'Add'} ${r.n}"`)}<button data-a="room,${i}">${r.n}</button><button data-a="room,${i}" aria-label="Select ${r.n}" style="padding:.7em 0">${bar(r.mute?0:r.v,r.max)}</button><span>${r.mute?'Mute':r.v}</span></div>`).join('')}
+<div style="padding:.5em .5em 0">${B('only','Move the music to '+S.rooms[S.room].n,0,'style="width:100%"')}</div></div><div class="g3">${B('sc,x','Christmas downstairs')}${B('sc,d','Deck party')}${B('sc,o','All off')}</div></div></div>`},
+rm(){const n=onNow(),R=ROOMS[S.rm],tabs=`<div class="g3 tight tabs" style="grid-template-columns:repeat(4,auto) auto;gap:.35em">${[...FL.map(f=>f[0]),'On now: '+n.length].map((t,i)=>B('fl,'+i,t,i===S.fl)).join('')}</div>`;
+ if(S.fl===4){const rs=ROOMS.filter(x=>n.some(d=>d.r===x));return tabs+`${n.length?`<div class="row"><span class="dim f1">Tap anything to turn it off. </span>${H('off,all','Hold: everything off')}</div>`:''}<div class="ons">${rs.map(x=>`<div class="c" style="padding:.5em .7em"><div class="t">${x}</div>${n.filter(d=>d.r===x).map(d=>`<button class="item" style="padding:.3em .4em;background:#303338" data-a="dt,${d.i}" aria-label="Turn off ${x} ${d.n}"><span class="dot"></span><span class="f1">${d.n}</span><span class="dim">${say(d).replace('Volume ','')}</span></button>`).join('')}</div>`).join('')||'<div class="big dim" style="padding:2em;text-align:center">Everything is off</div>'}</div>`}
+ const ds=inR(R),b=DEV.find(d=>d.id===jobId('bot')&&d.r===R&&d.k==='C');
+ return tabs+`<div class="rms"><div class="c ${lk('rm')}" data-c="rm" style="padding:.4em"><div class="rl">${FL[S.fl][1].map(x=>{const i=ROOMS.indexOf(x),c=inR(x).filter(d=>!'GBM'.includes(d.k)&&on(d)).length,l=litR(x),has=inR(x).some(isL);return`<div class="item ${i===S.rm?'cur':''}" style="padding:.2em .3em .2em .6em"><button class="f1" data-a="rm,${i}" style="padding:.35em 0"><b>${x}</b></button><span class="dim" aria-label="${c} on">${c||''}</span>${has?`<button class="sw ${l?'on':''}" data-a="rl,${i}" role="switch" aria-checked="${l}" aria-label="${x} lights"></button>`:''}</div>`}).join('')}</div></div>
+<div class="col" style="gap:.6em"><div class="row"><span class="big f1">${R}</span>${B('off,room','Room off')}</div><div class="dgrid">${ds.map(d=>{const o=on(d),x=S.dv[d.i],h=HUES[x.h];return`<div class="c dc ${lk(d.id)}" data-c="${d.id}"><div class="row"><span class="f1"><b>${d.n}</b><br><span class="${o?'':'dim'}">${say(d)}</span></span>${d.k==='G'?'':dl(d.id,d.r+' '+d.n)+`<button class="sw ${o?'on':''}" data-a="dt,${d.i}" role="switch" aria-checked="${o}" aria-label="${d.n}"></button>`}</div>${d.k==='G'?H('dg,'+d.i,o?'Hold to close':'Hold to open'):'LCFBPM'.includes(d.k)?`<div style="${d.k==='C'&&o?`--h:hsl(${h[1]} ${h[2]}% 68%)`:''}" class="${d.k==='C'&&o?'hue':''}">${bar(o||d.k==='P'?lv(d):0,d.k==='P'?S.rooms[d.ref].max:0)}</div>`:''}</div>`}).join('')}</div>
+${b?`<div class="row" style="gap:.35em"><span class="dim" style="flex:none">${b.n}</span>${HUES.map((q,i)=>`<button class="f1" aria-label="${q[0]}" data-a="dh,${b.i},${i}" style="height:2.5em;border-radius:.6em;background:hsl(${q[1]} ${q[2]}% 68%);${i===S.dv[b.i].h?'box-shadow:inset 0 0 0 .2em #fff,inset 0 0 0 .35em #1a1210':''}"></button>`).join('')}</div>`:''}</div></div>`},
+smoker(){const c=ck();if(!c.on)return`<div class="c" style="display:grid;place-content:center;text-align:center;gap:.8em"><div class="big" style="font-size:2em">The smoker is off</div><div class="dim">Your grill only takes a pit temperature once a cook has been started on its own panel.</div>${B('cookon','Start the sample cook again')}</div>`;
+ const P=pitT(),pend=Object.keys(S.pend),pm=(id,cur,v)=>`<div class="pm">${B('nd,'+id+',-1','−',0,'aria-label="Lower"')}<span>${v!==cur?`<span class="new">${v}°F</span>`:`Target ${v}°F`}</span>${B('nd,'+id+',1','+',0,'aria-label="Raise"')}</div>`;
+ const late=Math.max(...[0,1].map(i=>need(i,P,foodT(i)))),sp=Math.round((c.serve-Date.now())/6e4-late),fit=late===Infinity?'Pit is too low for a target':sp>=0?dur(sp)+' to rest before serving':dur(-sp)+' too late for serving';
+ return`<div class="tiles"><div class="c tile ${lk('pit')}" data-c="pit"><div class="row sp"><b>Pit</b>${dl('pit','the pit')}</div><div class="temp">${Math.round(c.pit)}°</div><div class="dim">${Math.abs(c.pit-c.tgt)<4?'Holding steady':c.pit<c.tgt?'Heating up':'Cooling down'}</div>${pm('pit',c.tgt,P)}</div>${c.foods.map((f,i)=>`<div class="c tile ${lk('f'+i)}" data-c="f${i}"><div class="row sp"><b style="color:${f.c}">${f.n}</b>${dlT('f'+i,f.n)}</div><div class="temp">${Math.round(f.t)}°</div><div>${ready(i,P,foodT(i)).replace(/^(\d)/,'Done $1')}</div>${pm('f'+i,f.g,foodT(i))}</div>`).join('')}</div>
+<div class="c chart" id="chart">${chart(P)}</div>
+${pend.length?`<div class="strip"><span class="f1"><b>${pend.map(k=>k==='pit'?`Pit ${c.tgt}° to ${P}°F`:`${c.foods[+k[1]].n} ${c.foods[+k[1]].g}° to ${S.pend[k]}°F`).join(', ')}</b><br>${fit}</span>${B('ok','Set')}${`<button class="b lt" data-a="no">Cancel</button>`}</div>`:`<div class="row" style="flex-wrap:wrap"><span class="f1" style="min-width:11em"><b>Serving at ${tm(c.serve)}</b><br><span class="dim">${fit}</span></span>${B('wrap',c.foods[S.food].n+(c.foods[S.food].w?' wrapped':' not wrapped'),c.foods[S.food].w)}${B('turbo','Turbo',c.turbo)}${B('prog',c.prog==='run'?'Pause program':'Resume program',c.prog==='run')}${H('cookoff','Hold: off')}</div>`}`},
+heat(){const t=S.th,x=v=>(v-55)/30*100,lo=t.mode==='cool'||t.mode==='off'?0:x(t.heat),hi=t.mode==='heat'||t.mode==='off'?100:x(t.cool);return`<div class="g2"><div class="col"><div class="c"><div class="row sp"><span style="font-size:4.4em;font-weight:300;line-height:1">68°</span><span style="text-align:right"><b>${t.mode==='off'?'Off':t.mode!=='cool'&&t.heat>68?'Heating':t.mode!=='heat'&&t.cool<68?'Cooling':'Idle'}</b><br><span class="dim">Humidity 40%<br>${t.hold?'Holding your change':'Following the schedule'}</span></span></div>
+<div style="position:relative;height:1.1em;border-radius:1em;margin-top:.7em;background:linear-gradient(90deg,#ff7a4d 0 ${lo}%,#45494f ${lo}% ${hi}%,#4a9fe0 ${hi}%)"><i style="position:absolute;left:${x(68)}%;top:-.3em;bottom:-.3em;width:.2em;background:#fff"></i></div><div class="row sp dim"><span>55°</span><span>Leaves it alone from ${lo?t.heat+'°':'55°'} to ${hi<100?t.cool+'°':'85°'}</span><span>85°</span></div></div>
+<div class="g3" style="grid-template-columns:1fr 1fr">${[['heat','Heat to',dl],['cool','Cool to',dlT]].map(q=>`<div class="c ${lk(q[0])}" data-c="${q[0]}"><div class="row sp"><b>${q[1]}</b>${q[2](q[0],q[1].toLowerCase())}</div>${pmr(q[0],`<span style="font-size:1.45em;font-weight:500">${String(JOB[q[0]][1]().v).replace('F','')}</span>`)}</div>`).join('')}</div>
+<div class="g3">${[['home','Home'],['sleep','Sleep'],['away','Away']].map(q=>B('set,'+q[0],q[1],t.set===q[0]&&!t.hold)).join('')}</div>
+<div class="g3" style="grid-template-columns:repeat(4,1fr);gap:.4em">${[['auto','Auto'],['heat','Heat'],['cool','Cool'],['off','Off']].map(q=>B('tmode,'+q[0],q[1],t.mode===q[0],'style="padding:.6em .1em"')).join('')}</div></div>
+<div class="col"><div class="c f1"><div class="row sp t"><span>Rooms</span><span class="dim" style="font-weight:400">Someone’s there: blue dot</span></div>${TEMPS.map(q=>`<div class="room" style="grid-template-columns:.8em 7.5em 1fr 2.5em;padding:.42em .3em"><span class="dot ${q[2]?'ok':''}" style="${q[2]?'':'background:#45494f'}"></span><span>${q[0]}</span>${bar((q[1]-58)/16*100)}<b>${q[1]}°</b></div>`).join('')}</div><div class="g3" style="grid-template-columns:1fr 1.4fr">${B('tfan',t.fan?'Fan on':'Fan auto',t.fan)}${B('sched','Back to schedule')}</div></div></div>`},
+cams(){return`<div class="g2 cam2"><div class="c ${lk('cam')}" data-c="cam" style="padding:.5em;display:grid;grid-template-rows:1fr auto"><div style="border-radius:.7em;overflow:hidden;min-height:14em;position:relative">${camLive?scene(S.cam):'<div class="dim" style="position:absolute;inset:0;display:grid;place-content:center;background:#0b0c0d">Connecting to the camera…</div>'}</div><div class="row" style="padding:.5em .4em 0"><span class="big f1">${CAMS[S.cam]}</span>${dl('cam','the cameras')}${B('clt',S.camLight?'Light on':'Light off',S.camLight)}</div></div>
+<div class="c" style="padding:.5em">${CAMS.map((c,i)=>`<button class="item ${i===S.cam?lk('cam'):''}" style="padding:.62em .7em" data-a="cam,${i}"><span class="f1">${c}</span><span class="dim">${['2m','18m','1h','3h','40m','5h','2h'][i]}</span></button>`).join('')}<div class="dim" style="padding:.3em .7em">Time since last motion</div></div></div>`},
+car(){const c=S.car,h=Math.max(0,c.lim-78)/100*99.8/(c.amps*.24*.9),rg=Math.round(c.lim*2.7);return`<div class="g2 car2"><div class="col"><div class="c f1" style="display:grid;align-content:center;gap:.6em"><svg viewBox="0 0 340 130" aria-hidden="true" style="width:100%"><path d="M0 112h340" stroke="#45494f" stroke-width="3"/><path d="M20 98V50q0-6 5-10l16-22q5-6 14-6h146q9 0 15 6l26 27 60 8q14 2 16 14l2 31z" fill="#9db3c4"/><path d="M20 98V80h300v18z" fill="#5f7686"/><path d="M42 42l12-19q3-4 9-4h40v23zM110 19h48v23h-48zM165 19h34q7 0 12 5l19 18h-65z" fill="#17212a"/><path d="M312 58l5 18h-7l-6-18z" fill="#fff3c4"/><path d="M20 48h6v26h-6z" fill="#e2572b"/><path d="M107 46v34M162 46v34" stroke="#5f7686" stroke-width="2"/><g fill="#101113"><circle cx="82" cy="98" r="23"/><circle cx="258" cy="98" r="23"/></g><g fill="#c9ced4"><circle cx="82" cy="98" r="12"/><circle cx="258" cy="98" r="12"/></g></svg>
+<div><div class="bar" style="height:1.1em"><i style="width:78%"></i><u style="left:${c.lim}%;width:.25em;background:#7fc8ff"></u></div></div><div class="row sp"><span><span class="big">78%</span> <span class="dim">211 miles</span></span><b>${!c.on?'Not charging':h<=0?'Limit reached':c.lim+'% by '+tm(Date.now()+h*36e5)}</b></div></div><div class="g3">${H('clock',c.lock?'Hold to unlock':'Hold to lock')}${B('car,warm',c.warm?'Warming cabin':'Warm the cabin',c.warm)}${B('car,on',c.on?'Stop charging':'Charge',c.on)}</div></div>
+<div class="col">${[['lim','Charge to',c.lim+'%',c.lim,'About '+rg+' miles',dl],['amps','Charging rate',c.amps+' amps',(c.amps-6)/42*100,(c.amps*.24).toFixed(1)+' kW from the house',dlT]].map(q=>`<div class="c f1 ${lk(q[0])}" data-c="${q[0]}"><div class="row sp"><b>${q[1]}</b>${q[5](q[0],q[1].toLowerCase())}</div><div class="temp" style="margin:.1em 0 .2em">${q[2]}</div>${bar(q[3])}<div class="dim" style="margin-top:.4em">${q[4]}</div></div>`).join('')}<div class="c row sp"><span>Drive to work</span><b>24 min</b></div></div></div>`},
+mesh(){return`<div class="g2"><div class="col"><div class="c row sp"><span><b>Desk radio connected</b><br><span class="dim">3 of 14 radios heard today, battery 100%</span></span><span class="dot ok"></span></div><div class="c f1"><div class="t">Messages</div>${S.msgs.map(m=>`<div style="display:flex;${m.w==='You'?'justify-content:flex-end':''}"><div style="background:${m.w==='You'?'#45494f':'#2b2e33'};border-radius:.9em;padding:.5em .8em;margin:.22em 0;max-width:88%"><span class="dim">${m.w}${m.to?' to '+m.to:''}, ${tm(m.h)}</span><br>${m.t}</div></div>`).join('')}</div></div>
+<div class="col"><div class="c ${lk('who')}" data-c="who"><div class="row sp t"><span>Send to</span>${dlT('who','who to send to')}</div><div class="g3 tight" style="grid-template-columns:1fr 1fr;gap:.35em">${WHO.map((w,i)=>B('who,'+i,w,i===S.who,i?'':'style="grid-column:1/-1"')).join('')}</div></div><div class="c f1 ${lk('say')}" data-c="say"><div class="row sp t"><span>Quick message</span>${dl('say','the quick message')}</div>${SAY.map((w,i)=>`<button class="item ${i===S.say?'sel':''}" style="padding:.24em .7em;${i===S.say?'background:#45494f;font-weight:600':''}" data-a="say,${i}">${w}</button>`).join('')}</div>${H('send','Hold to send'+(S.who?'':' to the public channel'))}</div></div>`},
+lab(){return`<div class="g3 w">${[['Internet','Online','842 Mbps down, 41 up'],['Battery backup','100%','1h 55m at this load'],['Backups','Last night','All 4 finished']].map(q=>`<div class="c"><div class="dim">${q[0]}</div><div class="big">${q[1]}</div><div class="dim">${q[2]}</div></div>`).join('')}</div>
+<div class="g2"><div class="c"><div class="t">Servers</div>${[['Server 1',34,48],['Server 2',12,61],['Server 3',8,37],['Server 4',21,72]].map(q=>`<div style="padding:.45em 0"><div class="row sp"><b>${q[0]}</b><span class="dim">Processor ${q[1]}%, memory ${q[2]}%</span></div>${bar(q[2])}</div>`).join('')}</div><div class="c"><div class="t">Projects</div>${[['y','Smoker controller','Pull request ready to merge'],['y','Desk panel','Claude is waiting for your answer'],['ok','Web app','All checks passed'],['ok','Reading light','Released today']].map(q=>`<div class="item" style="padding:.55em .2em"><span class="dot ${q[0]}"></span><span><b>${q[1]}</b><br><span class="dim">${q[2]}</span></span></div>`).join('')}</div></div>`},
+printer(){const p=S.print;return`<div class="g2"><div class="c" style="display:grid;place-content:center;justify-items:center"><svg viewBox="0 0 220 190" style="width:17em;max-width:100%" aria-hidden="true"><path d="M20 10h180v170H20z" fill="#45484f"/><path d="M34 34h152v132H34z" fill="#0b0c0d"/><path d="M34 52h152" stroke="#8c9099" stroke-width="5"/><path d="M${96+(p.pct%5)*5} 46h26v18l-9 9h-8l-9-9z" fill="#d7d9dd"/><path d="M50 150h120v7H50z" fill="#8c9099"/><clipPath id="pc"><path d="M60 ${150-p.pct*.7}h100V150H60z"/></clipPath><g clip-path="url(#pc)"><path d="M72 150V98l38-18 38 18v52z" fill="#ff9a70"/><path d="M110 80l38 18v52h-38z" fill="#d86c3f"/></g></svg><div class="big">${p.on?'Desk panel case, part 1':'Print finished'}</div></div>
+<div class="col"><div class="c"><div class="row sp"><span style="font-size:3em;font-weight:300;line-height:1">${p.pct}%</span><span style="text-align:right">${p.on?(p.paused?'Paused':dur(mins(p.end))+' left<br><span class="dim">Done at '+tm(p.end)+'</span>'):'Ready to remove'}</span></div><div style="height:.6em"></div>${bar(p.pct)}</div>
+<div class="g3"><div class="c"><div class="dim">Nozzle</div><div class="big">${p.on?'464°F':'118°F'}</div></div><div class="c"><div class="dim">Bed</div><div class="big">${p.on?'131°F':'95°F'}</div></div><div class="c"><div class="dim">Filament</div><div class="big">41%</div><div class="dim">humidity</div></div></div>
+<div class="c ${lk('spd')}" data-c="spd"><div class="row sp t"><span>Speed</span>${dl('spd','print speed')}</div><div class="g3" style="grid-template-columns:repeat(4,1fr);gap:.4em">${SPD.map((s,i)=>B('spd,'+i,s,i===p.spd,'style="padding:.6em .1em"')).join('')}</div></div>
+${p.on?H('pause',p.paused?'Hold to resume':'Hold to pause'):B('newprint','Start the sample print again')}</div></div>`},
+house(){const h=S.house,g=(k,n)=>`<div class="c"><div class="row sp"><span><b>${n}</b><br><span class="${h[k]?'':'dim'}">${h[k]?'Open':'Closed'}</span></span><span class="dot ${h[k]?'':'ok'}"></span></div><div style="height:.5em"></div><div style="display:grid">${H('gar,'+k,h[k]?'Hold to close':'Hold to open')}</div></div>`;return`<div class="g3 w">${g('g1','Garage door 1')}${g('g2','Garage door 2')}<div class="c"><div class="row sp"><span><b>Front door</b><br><span class="${h.lock?'dim':''}">${h.lock?'Locked':'Unlocked'}</span></span><span class="dot ${h.lock?'ok':''}"></span></div><div style="height:.5em"></div><div style="display:grid">${H('lock',h.lock?'Hold to unlock':'Hold to lock')}</div></div></div>
+<div class="g2 e">${[[AL.blinds,'Living room blinds',h.blinds?h.blinds+'% open':'Closed',h.blinds],['heat','Heat to',JOB.heat[1]().v,JOB.heat[1]().p]].map(x=>`<div class="c ${lk(x[0])}" data-c="${x[0]}"><div class="row sp"><b>${x[1]}</b>${dl(x[0],x[1].toLowerCase())}</div><div class="big" style="font-size:2em;margin-bottom:.25em">${x[2]}</div>${bar(x[3])}</div>`).join('')}</div>
+<div class="g3 w"><div class="c"><div class="dim">Using now</div><div class="big">2.4 kW</div></div><div class="c"><div class="dim">At home</div><div class="big">3 people</div></div><div class="c"><div class="dim">Vent fan</div><div class="big">Running</div></div></div>
+<div class="g3 w">${B('t,xmas','Christmas lights '+(h.xmas?'on':'off'),h.xmas)}${H('close','Hold: close up the house')}${B('night','Goodnight')}</div>`},
+setup(){const o=(w,x)=>`<select id="s-${w}" data-s="${w}"><option value="auto">${x}</option>${Object.entries(JOB).filter(x=>x[1][0]).map(([k,j])=>`<option value="${k}" ${S.cfg[w]===k?'selected':''}>${j[0]}</option>`).join('')}</select>`;const P=S.cfg.pops;return`<div class="g2 e"><div class="col"><div class="c"><label for="s-top"><b>Top dial</b></label>${o('top','Volume (hold for lights or fan)')}<div style="height:.6em"></div><label for="s-bot"><b>Bottom dial</b></label>${o('bot','Follow the screen')}</div>
+<div class="c"><div class="t">Pages to show</div><div class="g3 tight" style="gap:.3em;grid-template-columns:repeat(4,1fr)">${PAGES.slice(1,11).map(([k,n])=>B('hide,'+k,n,!S.cfg.hide.includes(k),`aria-pressed="${!S.cfg.hide.includes(k)}"`)).join('')}</div></div>
+<div class="c f1"><div class="t">Pop-ups</div><div class="g3 tight" style="gap:.4em">${B('pops,door','Doorbell',P.door)}${B('pops,print','Print',P.print)}${B('pops,meet','Meeting',P.meet)}</div><div class="dim" style="margin-top:.5em">Leak alarms always show.</div></div></div>
+<div class="c"><div class="t">Loudest each room can go</div>${S.rooms.map((r,i)=>`<div class="room" style="grid-template-columns:6.4em 1fr 2em"><label for="m-${i}">${r.n}</label><input type="range" id="m-${i}" data-r="max,${i}" min="10" max="100" step="5" value="${r.max}"><span>${r.max}</span></div>`).join('')}</div></div>`}};
+/* cook chart: solid is measured, dashed is the forecast at the proposed temperatures */
+function chart(P){const c=ck(),n=Date.now(),W=sc0()?360:760,Hh=sc0()?230:176,L=36,Rr=sc0()?10:14,ms=c.foods.map((f,i)=>need(i,P,foodT(i))),fut=clamp(Math.max(240,...ms.filter(isFinite))+40,240,900),t0=c.start,t1=n+fut*6e4,hi=Math.max(P,c.tgt,250)+25,x=t=>L+(t-t0)/(t1-t0)*(W-L-Rr),y=v=>Hh-20-(v-30)/(hi-30)*(Hh-34),ln=(a,s)=>`<polyline points="${a.map(q=>x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join(' ')}" fill="none" ${s}/>`;
+ let o='';for(const v of hi>450?[100,300,500,700]:[50,100,150,200,250,300])if(v<hi)o+=`<path d="M${L} ${y(v)}H${W-Rr}" stroke="#34373d"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ const st=sc0()?4:2,h0=new Date(t0);h0.setMinutes(0,0,0);for(let t=+h0+36e5;t<t1;t+=36e5){const h=new Date(t).getHours();if(h%st===0&&x(t)>L+14&&x(t)<W-22)o+=`<text x="${x(t)}" y="${Hh-3}" text-anchor="middle">${h%12||12} ${h<12?'AM':'PM'}</text>`}
+ o+=ln([[t0,60],[t0+15e5,235],[t0+3e6,226],[t0+12e6,224],[t0+14e6,246],[n-3e6,251],[n,c.pit]],'stroke="#c9c5c0" stroke-width="2"')+ln([[n,c.pit],[n+12e5,P],[t1,P]],`stroke="${S.pend.pit?'#7fc8ff':'#c9c5c0'}" stroke-width="${S.pend.pit?3:2}" stroke-dasharray="6 5"`);
+ o+=`<text x="${L+6}" y="${y(235)-7}">Pit</text>`;
+ c.foods.forEach((f,i)=>{const G=foodT(i),k=f.k*(f.w?1:1.18),e=isFinite(ms[i])?ms[i]:fut,a=[];for(let j=0;j<=20;j++){const m=Math.min(e,fut)*j/20;a.push([n+m*6e4,P-(P-f.t)*Math.exp(-m/k)])}
+  o+=ln(f.h.map((q,j)=>[t0+q[0]*(n-t0),j===f.h.length-1?f.t:q[1]]),`stroke="${f.c}" stroke-width="3" stroke-linejoin="round"`)+ln(a,`stroke="${f.c}" stroke-width="3" stroke-dasharray="6 5"`);
+  if(isFinite(ms[i])&&ms[i]<fut)o+=`<circle cx="${x(n+ms[i]*6e4)}" cy="${y(G)}" r="5.5" fill="${f.c}" stroke="#1d1f22" stroke-width="2"/>`});
+ o+=`<path d="M${x(n)} 12V${Hh-20}" stroke="#fff"/><text x="${x(n)-5}" y="${Hh-26}" text-anchor="end" style="fill:#fff">Now</text>`;if(c.serve<t1)o+=`<path d="M${x(c.serve)} 12V${Hh-20}" stroke="#fff" stroke-dasharray="2 4"/><text x="${x(c.serve)-5}" y="${Hh-26}" text-anchor="end" style="fill:#fff">Serve</text>`;
+ return`<svg viewBox="0 0 ${W} ${Hh}" font-size="13" fill="#b3aea8" role="img" aria-label="Cook temperatures so far and the forecast">${o}</svg>`}
+const scene=i=>{if(!i)return porch;const g=[0,2,1,1][i];const sky='<path fill="#26405f" d="M0 0h320v150H0z"/><circle cx="270" cy="24" r="10" fill="#f6f1e4"/><path d="M0 70Q80 44 170 66T320 54V150H0z" fill="#4e6f91"/><path d="M0 100H320V150H0z" fill="#dfe8f0"/>';
+ const w=g===2?150:86,x0=160-w/2,b=i<4?`<path d="M${x0-26} 34h${w+52}v72H${x0-26}z" fill="#c8bba8"/><path d="M${x0-36} 36L160 ${g===2?-2:4}l${w/2+62-26} 32z" fill="#5a3b32"/><path d="M${x0} 50h${w}v56H${x0}z" fill="#f4f1ea"/><path d="M${x0} 64h${w}M${x0} 78h${w}M${x0} 92h${w}" stroke="#b9b1a4" stroke-width="2"/><path d="M${x0} 106h${w}l26 44H${x0-26}z" fill="#aab8c6"/>`:i<6?`<path d="M96 50h128v66H96z" fill="#8d3b2a"/><path d="M84 54L160 14l76 40z" fill="#3a2a27"/>${i===4?'<path d="M136 66h48v50h-48z" fill="#f4f1ea"/><path d="M160 66v50M136 66l48 50" stroke="#8d3b2a" stroke-width="3"/>':'<path d="M142 68h36v26h-36z" fill="#ffd98a"/><path d="M160 68v26M142 81h36" stroke="#f4f1ea" stroke-width="3"/>'}`:'<path d="M50 108l22-66 22 66zM214 112l28-82 28 82zM136 104l14-42 14 42z" fill="#1c3a35"/><path d="M0 100h320" stroke="#8a6b4e" stroke-width="5"/><path d="M20 90v22M80 90v22M140 90v22M200 90v22M260 90v22M310 90v22" stroke="#8a6b4e" stroke-width="7"/>';
+ return`<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;filter:brightness(${S.camLight?1.12:.8})" role="img" aria-label="Sample picture from the ${CAMS[i].toLowerCase()} camera">${sky}${b}</svg>`};
+const sc0=()=>$('screen').clientWidth<=480;
+const porch=`<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%" role="img" aria-label="Sample doorbell picture: a person with a parcel on a snowy porch"><path fill="#26405f" d="M0 0h320v150H0z"/><circle cx="262" cy="26" r="11" fill="#f6f1e4"/><path d="M0 74Q70 48 150 72T320 62V150H0z" fill="#4e6f91"/><path d="M0 96Q90 76 190 94T320 88V150H0z" fill="#dfe8f0"/><path d="M34 92l14-40 14 40zM264 90l13-36 13 36z" fill="#1c3a35"/><path d="M118 150l14-46h56l14 46z" fill="#b9c6d3"/><path d="M137 150V92q0-17 23-17t23 17v58z" fill="#b4442a"/><path d="M160 75q23 0 23 17v58h-23z" fill="#8f3320"/><circle cx="160" cy="57" r="15" fill="#e2b08c"/><path d="M144 55q0-19 16-19t16 19z" fill="#ffd35c"/><circle cx="154" cy="58" r="1.8"/><circle cx="166" cy="58" r="1.8"/><path d="M154 64q6 5 12 0" fill="none" stroke="#5a2b18" stroke-width="1.6"/><path d="M138 100h44v30h-44z" fill="#c99a63"/><path d="M157 100h6v30h-6z" fill="#efd9b0"/><path d="M0 0h14v150H0zM306 0h14v150h-14z" fill="#f4f1ea"/></svg>`;
+function render(){if(holding||drag)return;
+ const vis=show();if(!vis.some(p=>p[0]===S.page))S.page='home';
+ const f=document.activeElement,key=f&&$('screen').contains(f)&&(f.id?'#'+f.id:f.dataset.a?`[data-a="${f.dataset.a}"]`:f.dataset.hold?`[data-hold="${f.dataset.hold}"]`:f.dataset.b?`[data-b="${f.dataset.b}"]`:f.dataset.f?`[data-f="${f.dataset.f}"]`:0),top=$('main').scrollTop,same=render.p===S.page;render.p=S.page;
+ const fav=vis.slice(0,6);if(!fav.some(p=>p[0]===S.page))fav[5]=vis.find(p=>p[0]===S.page);fav.push(['more','All pages']);
+ $('rail').innerHTML=fav.map(([k,n])=>`<button data-a="${k==='more'?'more':'go,'+k}" class="${k===S.page?'on':''}" ${k===S.page?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ic[k]}"/></svg>${n}</button>`).join('');
+ $('main').innerHTML=V[S.page]();$('main').scrollTop=same?top:0;
+ const pb=()=>POPS[S.pop]().map(([a,t],i)=>`<button class="b ${i===S.dsel?'bt':''}" data-a="${a}">${t}</button>`).reverse().join('');
+ let o='';if(asleep())o=`<button class="sleep" data-a="wake"><span class="clock" data-clock>${tm(now()).replace(/ .*/,'')}</span><span>Asleep. Tap to wake</span></button>`;
+ if(S.toast&&!S.pop&&!asleep())o+=`<div class="toast"><span class="f1"><b>${S.toast.t}</b><br>${S.toast.d}</span>${S.toast.a?B(S.toast.a,S.toast.b):''}${B('tx','Close')}</div>`;
+ if(S.pop==='door')o+=`<div class="pop">${S.live?porch:'<div class="big dim" style="display:grid;place-content:center">Connecting to the camera…</div>'}<div class="ft"><span class="f1"><span class="big">Someone’s at the front door</span><br><span class="dim">${tm(now())}</span></span>${pb()}</div></div>`;
+ if(S.pop==='leak')o+=`<div class="pop leak"><div style="font-size:2.6em;font-weight:600;line-height:1.05">Water leak in the laundry room</div><div class="big" style="font-weight:400">The sensor under the washer is wet.</div>${pb()}</div>`;
+ if(S.nav!==null&&!S.pop&&!asleep())o+=`<div class="pick"><div>${vis.map(([k,n],i)=>`<button data-a="go,${k}" class="${i===S.nav?'cur':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ic[k]}"/></svg>${n}</button>`).join('')}</div><span>Turn the bottom dial, then press to open</span></div>`;
+ $('over').innerHTML=o;$('ui').inert=!!S.pop||asleep()||S.nav!==null;
+ if(key){const n=$('screen').querySelector(key);n&&n.focus({preventScroll:true})}
+ drawK('top');drawK('bot');
+ $('evs').innerHTML=EV.map(([k,t])=>`<button data-e="${k}">${typeof t==='function'?t():t}</button>`).join('')}
+/* events */
+let dt=0,lt=0,tt=0;
+const closePop=()=>{S.pop=null;clearTimeout(dt);clearTimeout(lt)};
+const toast=(t,d,a,b)=>{S.toast={t,d,a,b};clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;render()},9000)};
+const alert_=(a)=>{S.al=S.al.filter(x=>x.id!==a.id);S.al.unshift(a);S.pick=0};
+function meet(on){S.meeting=on;const r=S.rooms[0];if(on){saved={m:r.mute,l:{...OLd()}};r.mute=true;Object.assign(OLd(),{on:true,v:85});S.toast=null}else{if(saved){r.mute=saved.m;Object.assign(OLd(),saved.l);saved=null}else r.mute=false}}
+const EV=[['door','Ring the doorbell'],['print','Finish the print'],['meet',()=>S.meeting?'End the meeting':'Start a meeting'],['leak','Water leak'],['smoke','Brisket is ready'],['msg','Radio message arrives'],['away',()=>S.asleep?'Sit down at the desk':'Leave the desk']];
+const DO={
+door(){if(S.meeting||!S.cfg.pops.door){alert_({id:'d',s:'y',t:'Someone rang the doorbell',d:tm(now())});log(S.meeting?'You’re in a meeting, so the doorbell went quietly to the Needs you list.':'Doorbell pop-ups are off, so it went to the Needs you list.');return}
+ closePop();S.dsel=0;S.nav=null;S.pop='door';S.live=false;lt=setTimeout(()=>{S.live=true;render()},2200);dt=setTimeout(()=>{closePop();render()},22000);log('The camera takes a moment to connect, as a Ring camera would. The panel returns to your page after 20 seconds.')},
+print(){const p=S.print;p.on=false;p.paused=false;p.pct=100;alert_({id:'p',s:'ok',t:'3D print has finished',d:tm(now()),go:'printer'});if(!S.meeting&&S.cfg.pops.print)toast('3D print has finished','Let the bed cool before you remove it.','go,printer','View');log(S.meeting?'In a meeting, so this only joined the Needs you list.':'The finished print joined the Needs you list.')},
+meet(){const on=!S.meeting;meet(on);if(!on&&S.cfg.pops.meet)toast('Meeting over','Your lights and speaker are back as they were.');log(on?'Office speaker muted, office lights turned up, pop-ups held back. Music in other rooms keeps playing.':'Everything is back as it was before the meeting.')},
+leak(){closePop();S.dsel=0;S.nav=null;S.pop='leak';alert_({id:'l',s:'red',t:'Water leak in the laundry room',d:tm(now())});log('Urgent alarms fill the screen, even in a meeting or when the panel is asleep.')},
+smoke(){const f=ck().foods[0];ck().on=true;f.t=f.g;alert_({id:'s',s:'ok',t:`Brisket has reached ${f.g}°F`,d:tm(now()),go:'smoker'});if(!S.meeting)toast('Brisket is ready',`It has reached ${f.g}°F.`,'go,smoker','View');log('This would come from your smoker controller.')},
+msg(){S.msgs.push({w:'Truck radio',t:'Stuck at the crossing, 10 more minutes',h:Date.now()});S.msgs=S.msgs.slice(-4);S.who=2;if(S.meeting)alert_({id:'m',s:'ok',t:'Message from Truck radio',d:tm(now()),go:'mesh'});else if(S.page!=='mesh')toast('Truck radio','Stuck at the crossing, 10 more minutes','go,mesh','Reply');log('A message over your LoRa radio, with the reply already addressed to the sender.')},
+away(){S.asleep=!S.asleep;log(S.asleep?'The office sensor sees you leave, and the panel goes dark.':'The panel wakes when you sit down.')}};
+$('evs').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){const k=b.dataset.e;DO[k]();render();const n=$('evs').querySelector(`[data-e="${k}"]`);n&&n.focus({preventScroll:true})}});
+const ACT={
+go(k){if(k!==S.page)S.foodTop=true;S.page=k;if(k==='cams')setCam(S.cam);S.toast=null;S.nav=null},nd(id,d){JOB[id][1]().turn(+d);take(id)},more(){hold('bot')},ok(){commit()},
+set(k){S.th.set=k;clearHold()},tmode(k){S.th.mode=k},tfan(){S.th.fan=!S.th.fan},sched(){clearHold()},cam(i){setCam(+i)},clt(){S.camLight=!S.camLight},car(k){S.car[k]=!S.car[k]},clock(){S.car.lock=!S.car.lock},who(i){S.who=+i;S.foodTop=true},say(i){S.say=+i},send(){S.msgs.push({w:'You',t:SAY[S.say],to:WHO[S.who],h:Date.now()});S.msgs=S.msgs.slice(-4);log('Sent to '+WHO[S.who]+' over the radio. It needs no internet or cell service.')},no(){S.pend={};log('Cancelled. The cook is unchanged.')},
+wrap(){const f=ck().foods[S.food];f.w=!f.w},turbo(){ck().turbo=!ck().turbo},prog(){const c=ck();if(c.prog==='run')c.prog='pause';else{c.prog='run';c.tgt=250;S.pend={};log('Program resumed, so the pit is back to its 250°F step.')}},cookoff(){ck().on=false;S.pend={}},cookon(){S.cook=fresh().cook;S.pend={}},wake(){S.asleep=false},tx(){S.toast=null},px(){closePop()},play(){S.play=!S.play},next(){S.tr=wrapi(S.tr,1,4);S.pos=0},prev(){S.tr=wrapi(S.tr,-1,4);S.pos=0},
+fav(i){S.fav=+i;S.tr=i%4;S.pos=0;S.play=true},grp(i){S.room=+i;S.rooms[i].on=!S.rooms[i].on},room(i){S.room=+i},only(){S.rooms.forEach((r,i)=>r.on=i===S.room);S.play=true},
+sc(k){const set=n=>{S.rooms.forEach(r=>r.on=n.includes(r.n));S.play=n.length>0;S.pos=0};if(k==='x'){set(['Living Room','Family room']);S.fav=0;S.house.xmas=true}else if(k==='d'){set(['Deck','Workshop']);S.fav=2;S.house.porch=true}else set([])},
+t(k){S.house[k]=!S.house[k]},
+dt(i){sw(DEV[i]);if(S.fl<4&&S.cfg.bot==='auto'&&DEV[i].k!=='G')S.bind.rm='d'+i},dh(i,h){const x=S.dv[i];x.h=+h;x.on=true},dg(i){ACT.gar(DEV[i].ref)},rm(i){setRm(+i);S.foodTop=true},rl(i){setRm(+i);roomL(ROOMS[i])},
+fl(i){S.fl=+i;if(S.fl<4&&flOf(ROOMS[S.rm])!==S.fl)setRm(ROOMS.indexOf(FL[S.fl][1][0]))},allon(){ACT.go('rm');S.fl=4},
+off(k){offAll(k==='room'?inR(ROOMS[S.rm]).filter(d=>!'GBMA'.includes(d.k)):onNow().filter(d=>d.k!=='A'));toast(k==='room'?ROOMS[S.rm]+' is off':'Everything is off',k==='room'?'Lights, fans, TV and speaker.':'Except the dehumidifier, sound machines and doors.','undo','Undo')},
+undo(){if(undo){S.dv=undo.dv;S.house=undo.h;S.rooms.forEach((r,i)=>r.on=undo.m[i]);S.play=undo.p;undo=null}S.toast=null},mute(){S.rooms[0].mute=!S.rooms[0].mute},spd(i){S.print.spd=+i},meet(){DO.meet()},
+al(i){const a=S.al[i];if(S.pick!=i)S.pick=+i;else if(a.go)ACT.go(a.go)},newprint(){Object.assign(S.print,{on:true,pct:12,end:Date.now()+3*36e5})},
+night(){Object.assign(S.house,{blinds:0,lock:true,xmas:false});ACT.set('sleep');offAll(DEV.filter(d=>!'GMA'.includes(d.k)));toast('Goodnight','Everything off except sound machines and the dehumidifier, door locked, blinds closed, heating on Sleep.'+(S.house.g1||S.house.g2?' A garage door is still open.':''),S.house.g1||S.house.g2?'go,house':'','View')},
+hide(k){const h=S.cfg.hide,i=h.indexOf(k);i<0?h.push(k):h.splice(i,1);save()},pops(k){S.cfg.pops[k]=!S.cfg.pops[k];save()},
+pause(){S.print.paused=!S.print.paused},gar(k){S.house[k]=!S.house[k];if(k==='g2'&&!S.house.g2)S.al=S.al.filter(a=>a.id!=='g')},lock(){S.house.lock=!S.house.lock},
+close(){Object.assign(S.house,{g1:false,g2:false,blinds:0,lock:true});S.al=S.al.filter(a=>a.id!=='g');toast('House closed up','Garage and front door shut, blinds down.')}};
+const run=s=>{const[a,x,y]=s.split(',');ACT[a](x,y);render()};
+const sc=$('screen');let ht=0,hb=null;
+sc.addEventListener('click',e=>{if(ate){ate=false;return}const t=e.target,b=t.closest('[data-a]');if(b&&b.dataset.a)return run(b.dataset.a);if(t.closest('input,select,label,[data-hold]'))return;const c=t.closest('[data-c]');if(c)take(c.dataset.c)});
+let ate=false,ct=0,cx=0,cy=0;
+function take(id){if(TOPS.test(id)){if(id[0]==='f')S.food=+id[1];if(id==='rm')S.foodTop=true;S.foodTop=true;if(S.pin&&S.pin!==id)S.pin=null}else if(S.cfg.bot!=='auto'){log('The bottom dial has a fixed job. Set it to “Follow the screen” on the Setup page to use this.');return}else{if(S.pin===id)S.pin=null;S.bind[S.page]=id;if(id==='pit')S.pend={...S.pend}}render()}
+sc.addEventListener('pointerdown',e=>{ate=false;const t=e.target,c=t.closest('[data-c]');if(!c||t.closest('input,[data-hold],[data-a]')||['al','rooms','rm'].includes(c.dataset.c))return;cx=e.clientX;cy=e.clientY;ct=setTimeout(()=>{ate=true;S.pin=c.dataset.c;if(/^f\d$/.test(S.pin))S.food=+S.pin[1];if(S.bind[S.page]===S.pin||DEF[S.page]===S.pin)S.bind[S.page]=S.page==='smoker'?'pit':DEF[S.page]===S.pin?'track':undefined;log('The top dial has it now, on every page. Hold the top dial to let go.');render()},600)});
+sc.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-cx,e.clientY-cy)>10)clearTimeout(ct)});addEventListener('pointerup',()=>clearTimeout(ct));addEventListener('pointercancel',()=>clearTimeout(ct));
+const hs=b=>{if(hb)return;hb=b;holding=true;b.classList.add('hold');ht=setTimeout(()=>{const a=b.dataset.hold;he();run(a)},1000)},he=()=>{if(!hb)return;clearTimeout(ht);hb.classList.remove('hold');hb=null;holding=false};
+sc.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-hold]');if(b)hs(b);if(e.target.type==='range')drag=true});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{he();if(drag){drag=false;setTimeout(render)}});
+sc.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold],[data-c]'))e.preventDefault()});
+sc.addEventListener('keydown',e=>{const b=e.target.closest('[data-hold]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)hs(b)}});
+sc.addEventListener('keyup',he);
+sc.addEventListener('input',e=>{const r=e.target.dataset.r;if(!r)return;const v=+e.target.value,[k,i]=r.split(',');{S.rooms[i].max=v;S.rooms[i].v=Math.min(S.rooms[i].v,v);save();e.target.nextElementSibling.textContent=v}
+ if(drag){const l=sc.querySelector(`label[for="${e.target.id}"]`);if(k!=='max'&&l)l.textContent=l.textContent.replace(/\d+/,v);drawK('top');drawK('bot')}else render()});
+sc.addEventListener('change',e=>{const w=e.target.dataset.s;if(w){S.cfg[w]=e.target.value;save();render()}});
+/* time */
+setInterval(()=>{if(S.play){S.pos++;if(S.pos>TR[S.tr][2]){ACT.next();render()}const p=sc.querySelector('[data-pos]');if(p)p.style.width=S.pos/TR[S.tr][2]*100+'%'}
+ const k=ck();if(k.on){const o=Math.round(k.pit);k.pit+=clamp(k.tgt-k.pit,-1,1);k.foods.forEach(f=>{if(k.pit>f.t)f.t+=(k.pit-f.t)/f.k/60});if(S.page==='smoker'&&o!==Math.round(k.pit)&&!sc.contains(document.activeElement))render()}
+ const c=tm(now()).replace(/ .*/,'');sc.querySelectorAll('[data-clock]').forEach(x=>x.textContent=c)},1000);
+/* real size */
+let cal=1;const setCal=v=>{cal=v;document.documentElement.style.setProperty('--cal',v)};
+try{const c=+localStorage.getItem(KEY+'-cal');if(c>=.6&&c<=1.8)setCal(c);else setCal(1)}catch{setCal(1)}$('calr').value=cal;
+$('calr').addEventListener('input',e=>{setCal(+e.target.value);try{localStorage.setItem(KEY+'-cal',cal)}catch{}});
+$('act').addEventListener('click',()=>{const on=$('stage').classList.toggle('actual');$('act').textContent=on?'Show large':'Show at real size';$('act').setAttribute('aria-pressed',on);$('stage').scrollIntoView({block:'center'})});
+addEventListener('resize',()=>{if(S.page==='smoker')render()});
+$('rst').addEventListener('click',()=>{closePop();clearTimeout(tt);clearTimeout(pt);saved=null;S=fresh();save();log('Everything is back to the start.');render();scrollTo(0,0)});
+const okCfg=()=>{for(const w of['top','bot'])if(!JOB[S.cfg[w]])S.cfg[w]='auto';if(S.pin&&!JOB[S.pin])S.pin=null};okCfg();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,saved}));
+const start=d=>{if(d&&d.S&&d.S.cfg){S=Object.assign(fresh(),d.S);saved=d.saved;okCfg();S.toast=null;if(S.pop==='door')S.pop=null}if(S.page==='cams')setCam(S.cam);render()};
+render();hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>

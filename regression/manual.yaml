@@ -1,0 +1,4 @@
+# What only a person can check. Record results: python3 regression/run.py manual <key> pass|fail --note "..."
+- key: prototype on a real phone
+  area: prototype
+  steps: [Open prototype/index.html on a phone, "Turn both dials, open every page", Check nothing is cut off]

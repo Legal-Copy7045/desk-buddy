@@ -1,0 +1,2 @@
+# Versions Dependabot doesn't track (STANDARD.md 5). None yet: add ESPHome here with the first firmware.
+- {name: pip-audit, current: "2.9.0", source: "pypi:pip-audit", where: ".github/workflows/ci.yml (quick)"}
