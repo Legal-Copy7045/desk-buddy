@@ -1,0 +1,31 @@
+# A dial on a computer (an SDL window), driven by regression/simulate.py, which turns and presses it. Made-up data only.
+substitutions:
+  ui: desk::dial
+  sleep_after: 5min
+  accent: "0x6BB6FF"
+packages:
+  common: !include ../common.yaml
+  dial_ui: !include ../dial-ui.yaml
+esphome:
+  name: desk-dial-bottom
+  includes: [../desk_ui.h]
+host:
+logger: {level: INFO}
+api:
+  port: 16054
+  actions:
+    - action: sim_turn
+      variables: {clicks: int}
+      then: [{lambda: desk::dial.turn(clicks);}]
+    - action: sim_press
+      then: [{lambda: desk::dial.press();}]
+    - action: sim_hold
+      then: [{lambda: desk::dial.hold();}]
+display:
+  - {platform: sdl, id: panel, dimensions: {width: 360, height: 360}, auto_clear_enabled: false, update_interval: never}
+output:
+  - {platform: template, id: backlight_pwm, type: float, write_action: [{lambda: ""}]}
+light:
+  - {platform: monochromatic, id: backlight, output: backlight_pwm, name: Screen}
+lvgl:
+  displays: [panel]

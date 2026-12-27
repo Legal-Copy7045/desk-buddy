@@ -1,0 +1,2 @@
+- {feature: What the panel shows and may do, match: ['^unit:panel:', '^homeassistant:']}
+- {feature: The screen and a dial in the simulator, match: ['^simulator:']}

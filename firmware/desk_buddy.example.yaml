@@ -1,0 +1,29 @@
+# Which things are on the panel. Copy to desk_buddy.yaml next to Home Assistant's configuration.yaml, which gets:
+#   desk_buddy: !include desk_buddy.yaml
+# Every entity here is made up.
+
+never:                               # may be shown (read_only: true) but never switched
+  - switch.example_water_shutoff
+  - switch.example_camera_power
+
+bottom_start: light.example_desk_lamp        # what each dial controls after a restart
+top_start: media_player.example_speaker
+
+pages:                               # up to 20 pages of up to 24 cards
+  - name: Desk
+    cards:
+      - {entity: light.example_desk_lamp, name: Desk lamp}
+      - {entity: media_player.example_speaker, name: Speaker}
+      - {entity: climate.example_thermostat, name: Heating}
+      - {entity: switch.example_dehumidifier, name: Dehumidifier, keep_on: true}   # "Everything off" leaves it on
+      - {entity: script.example_goodnight, name: Goodnight, hold: true}            # needs a 1.5 second hold
+      - {all_off: true}
+  - name: Doors
+    cards:
+      - {entity: cover.example_garage_door, name: Garage door}                     # doors and locks always need a hold
+      - {entity: lock.example_front_door, name: Front door}
+      - {entity: switch.example_water_shutoff, name: Water, read_only: true}
+  - name: Smoker
+    cards:
+      - {entity: sensor.example_pit, name: Pit now}
+      - {entity: number.example_pit_target, name: Pit target}                      # numbers wait for a press to set

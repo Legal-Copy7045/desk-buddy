@@ -1,0 +1,21 @@
+# Every security and privacy claim the project makes (standard section 3.4). code: globs of the files that keep it.
+- id: CLM-001
+  claim: The prototype uses made-up data and never contacts a home; its only outside request is for a web font.
+  where: [README.md]
+  code: ["prototype/index.html"]
+- id: CLM-002
+  claim: Garage doors, the lock and "everything off" need a one-second hold; a tap does nothing.
+  where: [README.md]
+  code: ["prototype/index.html"]
+- id: CLM-003
+  claim: Only the three configured devices can make the panel act, and only on the things listed in its configuration.
+  where: [README.md]
+  code: ["custom_components/desk_buddy/__init__.py", "custom_components/desk_buddy/panel.py"]
+- id: CLM-004
+  claim: Doors and locks always need a 1.5 second hold on the screen, whatever the configuration says.
+  where: [README.md]
+  code: ["custom_components/desk_buddy/panel.py", "firmware/desk_ui.h"]
+- id: CLM-005
+  claim: Things under "never" can be shown but not switched; valves, water heaters, sirens and alarm panels can't be cards.
+  where: [README.md]
+  code: ["custom_components/desk_buddy/panel.py"]

@@ -1,0 +1,147 @@
+# CI per the project standard (github.com/Legal-Copy7045/project-standards, STANDARD.md section 1).
+#  - pull request: nothing while a draft; then the quick checks, and each slow group only when its files changed;
+#  - push to main: the private-terms check, and the release path when VERSION has no tag yet (nothing is re-tested);
+#  - weekly and by hand: everything, full matrix, full-history secret scan, audits; publishes nothing
+#    (workflow_dispatch with release: true on main retries a release).
+# ci-result is the only required check.
+name: CI
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "47 3 * * 0"        # Sunday: the slot for new projects (STANDARD.md 1.6)
+  workflow_dispatch:
+    inputs:
+      release: {type: boolean, default: false, description: "Release VERSION if it has no tag yet (main only)"}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.c.outputs.release }}
+      full: ${{ steps.c.outputs.full }}
+      page: ${{ steps.c.outputs.page }}
+      firmware: ${{ steps.c.outputs.firmware }}
+      lockfiles: ${{ steps.c.outputs.lockfiles }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {fetch-depth: 0, persist-credentials: false}
+      - id: c
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          RELEASE_INPUT: ${{ inputs.release }}
+        run: python3 .github/scripts/changes.py
+
+  quick:
+    needs: changes
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.13", cache: pip}
+      - run: python3 .github/scripts/check_versions.py
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .github/scripts regression/run.py regression/test_repo.py regression/simulate.py custom_components tests
+      - run: python3 -m pytest -q -p no:cacheprovider regression/test_repo.py tests/test_panel.py
+      - name: Dependency audit (lockfiles changed, or weekly)
+        if: needs.changes.outputs.lockfiles == 'true' || needs.changes.outputs.full == 'true'
+        run: |
+          pip install pip-audit==2.9.0
+          pip-audit -r requirements-dev.txt
+          npm audit --audit-level=high
+
+  privacy:
+    needs: changes
+    if: github.event_name != 'push'
+    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
+
+  privacy-denylist:
+    needs: changes
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main')
+    uses: Legal-Copy7045/project-standards/.github/workflows/privacy.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
+    with: {denylist: true, denylist_optional: true}
+    secrets: inherit
+
+  secrets:
+    needs: changes
+    if: github.event_name != 'push'
+    uses: Legal-Copy7045/project-standards/.github/workflows/gitleaks.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
+    with: {full-history: "${{ needs.changes.outputs.full == 'true' }}"}
+
+  # Slow groups: one job per group, started only when the group's files changed (or weekly).
+  page:
+    needs: changes
+    if: needs.changes.outputs.page == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+  # The integration in a real Home Assistant core, and both kinds of device compiled with throwaway secrets.
+  firmware:
+    needs: changes
+    if: needs.changes.outputs.firmware == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        device: [screen, dial-top]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.13", cache: pip}
+      - if: matrix.device == 'dial-top'
+        run: |
+          python3 -m venv /tmp/ha
+          /tmp/ha/bin/pip install -r tests/requirements.txt
+          /tmp/ha/bin/python -m pytest -q tests
+      - run: pip install esphome==2026.12.2
+      - env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          sed "s|^desk_api_key:.*|desk_api_key: \"$(openssl rand -base64 32)\"|" firmware/secrets.example.yaml > firmware/secrets.yaml
+          esphome compile "firmware/$DEVICE.yaml"
+
+  # Build what the release ships (only on a release run), then publish it.
+  release:
+    needs: [changes, privacy-denylist]
+    if: needs.changes.outputs.release == 'true'
+    permissions:
+      contents: write
+    uses: Legal-Copy7045/project-standards/.github/workflows/release.yml@2e0a17c5d8cfb8788c58b3aac975456c4ec2aa0c # v1.7.1
+    with:
+      title: "Desk Buddy"
+      assets: ""
+
+  ci-result:
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    needs: [changes, quick, privacy, privacy-denylist, secrets, page, firmware, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          if echo "$RESULTS" | grep -qE '"(failure|cancelled)"'; then echo "A needed job failed or was cancelled."; exit 1; fi

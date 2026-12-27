@@ -1,0 +1,8 @@
+HA-0001: "integration:tests.test_home_assistant::test_a_tap_runs_the_action"
+HA-0002: "integration:tests.test_home_assistant::test_other_devices_are_ignored[other-device]"
+HA-0003: "integration:tests.test_home_assistant::test_other_devices_are_ignored[None]"
+HA-0004: "integration:tests.test_home_assistant::test_other_devices_are_ignored[made-up]"
+HA-0005: "integration:tests.test_home_assistant::test_a_dial_cannot_act_as_the_screen"
+HA-0006: "integration:tests.test_home_assistant::test_the_screen_is_drawn_again_when_something_changes"
+HA-0007: "integration:tests.test_home_assistant::test_a_failing_action_does_not_break_the_panel"
+HA-0008: "integration:tests.test_home_assistant::test_a_card_that_must_never_be_switched_stops_the_start"

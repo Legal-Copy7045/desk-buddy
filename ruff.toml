@@ -1,0 +1,4 @@
+# The standard's own scripts use long lines and compact statements.
+line-length = 120
+[lint]
+select = ["E9", "F", "B"]

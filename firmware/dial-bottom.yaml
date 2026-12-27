@@ -1,0 +1,8 @@
+# The bottom dial (blue ring).
+substitutions:
+  name: desk-dial-bottom
+  friendly_name: Desk dial bottom
+  accent: "0x6BB6FF"
+
+packages:
+  dial: !include dial.yaml

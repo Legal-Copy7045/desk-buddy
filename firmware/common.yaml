@@ -1,0 +1,65 @@
+# Shared by the screen, the dials and the desktop simulators: the link to Home Assistant and sleep.
+# Leave "Allow the device to perform Home Assistant actions" OFF for all three: they only send events.
+esphome:
+  min_version: 2026.11.0
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          desk::send = [](std::string op, std::string card, std::string value) { id(tell)->execute(op, card, value); };
+          desk::wake = []() { id(stay_awake)->execute(); };
+          desk::fonts = {id(font_small)->get_lv_font(), id(font_normal)->get_lv_font(), id(font_large)->get_lv_font(),
+                         id(font_huge)->get_lv_font()};
+      - script.execute: build
+      - script.execute: stay_awake
+
+json:
+
+api:
+  id: ha
+  reboot_timeout: 0s
+  homeassistant_services: true
+  on_client_connected:
+    - delay: 3s        # Home Assistant subscribes to events just after it connects
+    - script.execute: {id: tell, op: hello, card: "", value: ""}
+  actions:
+    - action: render
+      variables:
+        payload: string
+      then:
+        - lambda: "${ui}.render(payload);"
+
+script:
+  - id: tell
+    mode: queued
+    max_runs: 10
+    parameters: {op: string, card: string, value: string}
+    then:
+      - homeassistant.event:
+          event: esphome.desk_buddy
+          data:
+            op: !lambda return op;
+            id: !lambda return card;
+            value: !lambda return value;
+  # Five minutes without a touch or a turn dims the display; the next one only wakes it.
+  - id: stay_awake
+    mode: restart
+    then:
+      - lambda: |-
+          desk::asleep = false;
+      - script.execute: bright
+      - delay: ${sleep_after}
+      - lambda: |-
+          desk::asleep = true;
+      - script.execute: dim
+
+interval:
+  - interval: 2s
+    then:
+      - lambda: "${ui}.linked(id(ha)->is_connected());"
+
+font:
+  - {file: "gfonts://Inter@500", id: font_small, size: 16, bpp: 4, glyphsets: [GF_Latin_Core]}
+  - {file: "gfonts://Inter@500", id: font_normal, size: 20, bpp: 4, glyphsets: [GF_Latin_Core]}
+  - {file: "gfonts://Inter@600", id: font_large, size: 30, bpp: 4, glyphsets: [GF_Latin_Core]}
+  - {file: "gfonts://Inter@600", id: font_huge, size: 68, bpp: 4, glyphs: "0123456789.-%° FCcfhinlosb/"}

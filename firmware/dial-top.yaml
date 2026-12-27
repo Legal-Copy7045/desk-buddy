@@ -1,0 +1,8 @@
+# The top dial (coral ring).
+substitutions:
+  name: desk-dial-top
+  friendly_name: Desk dial top
+  accent: "0xFF7F6B"
+
+packages:
+  dial: !include dial.yaml
