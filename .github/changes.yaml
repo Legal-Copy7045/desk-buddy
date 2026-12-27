@@ -1,5 +1,5 @@
 # Which slow CI groups a pull request starts (STANDARD.md 1.2). Regexes over changed paths.
-ignore: ['^docs/', '^hardware/', '\.md$', '^\.claude/', '^LICENSE$', '^VERSION$', '^regression/(?!page/)']
+ignore: ['^docs/', '^hardware/', '\.md$', '^\.claude/', '^LICENSE$', '^VERSION$', '^ruff\.toml$', '^regression/(?!page/)']
 shared: ['^\.github/']
 groups:
   page: ['^prototype/', '^regression/page/', '^package(-lock)?\.json$']
