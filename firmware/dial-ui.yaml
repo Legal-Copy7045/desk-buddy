@@ -1,0 +1,26 @@
+# What a dial shows, on the real ones and in the simulator.
+script:
+  - id: build
+    then:
+      - lambda: desk::dial.build(id(main_page)->obj, ${accent});
+  - id: bright
+    then:
+      - light.turn_on: {id: backlight, brightness: 85%}
+  - id: dim
+    then:
+      - light.turn_on: {id: backlight, brightness: 8%}
+
+interval:
+  - interval: 50ms
+    then:
+      - lambda: desk::dial.tick();
+
+lvgl:
+  pages:
+    - id: main_page
+      widgets:   # ESPHome only builds in the widgets and fonts it sees here; desk_ui.h draws the real ones
+        - label: {text: "", text_font: font_small, hidden: true}
+        - label: {text: "", text_font: font_normal, hidden: true}
+        - label: {text: "", text_font: font_large, hidden: true}
+        - label: {text: "", text_font: font_huge, hidden: true}
+        - arc: {hidden: true}

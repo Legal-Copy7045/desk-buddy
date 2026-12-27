@@ -32,6 +32,7 @@ jobs:
       release: ${{ steps.c.outputs.release }}
       full: ${{ steps.c.outputs.full }}
       page: ${{ steps.c.outputs.page }}
+      firmware: ${{ steps.c.outputs.firmware }}
       lockfiles: ${{ steps.c.outputs.lockfiles }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,8 +57,8 @@ jobs:
         with: {python-version: "3.13", cache: pip}
       - run: python3 .github/scripts/check_versions.py
       - run: pip install -r requirements-dev.txt
-      - run: ruff check .github/scripts regression/run.py regression/test_repo.py
-      - run: python3 -m pytest -q -p no:cacheprovider regression/test_repo.py
+      - run: ruff check .github/scripts regression/run.py regression/test_repo.py regression/simulate.py custom_components tests
+      - run: python3 -m pytest -q -p no:cacheprovider regression/test_repo.py tests/test_panel.py
       - name: Dependency audit (lockfiles changed, or weekly)
         if: needs.changes.outputs.lockfiles == 'true' || needs.changes.outputs.full == 'true'
         run: |
@@ -96,6 +97,32 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
+  # The integration in a real Home Assistant core, and both kinds of device compiled with throwaway secrets.
+  firmware:
+    needs: changes
+    if: needs.changes.outputs.firmware == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        device: [screen, dial-top]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.13", cache: pip}
+      - if: matrix.device == 'dial-top'
+        run: |
+          python3 -m venv /tmp/ha
+          /tmp/ha/bin/pip install -r tests/requirements.txt
+          /tmp/ha/bin/python -m pytest -q tests
+      - run: pip install esphome==2026.12.2
+      - env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          sed "s|^desk_api_key:.*|desk_api_key: \"$(openssl rand -base64 32)\"|" firmware/secrets.example.yaml > firmware/secrets.yaml
+          esphome compile "firmware/$DEVICE.yaml"
+
   # Build what the release ships (only on a release run), then publish it.
   release:
     needs: [changes, privacy-denylist]
@@ -109,7 +136,7 @@ jobs:
 
   ci-result:
     if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
-    needs: [changes, quick, privacy, privacy-denylist, secrets, page, release]
+    needs: [changes, quick, privacy, privacy-denylist, secrets, page, firmware, release]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

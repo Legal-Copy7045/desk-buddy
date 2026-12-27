@@ -1,0 +1,89 @@
+# The 7" screen: Elecrow CrowPanel Advanced 7" ESP32-P4, board V2.0. Pins and settings are from Elecrow's own ESPHome
+# example for V2.0. Not yet tried on a real screen.
+# Boards V1.1 to V1.3: set older_chip to "true". V1.0 also has the Wi-Fi pins the other way round (d0 14 ... d3 17).
+substitutions:
+  name: desk-screen
+  friendly_name: Desk screen
+  ui: desk::screen
+  sleep_after: 5min
+  older_chip: "false"
+
+packages:
+  common: !include common.yaml
+  screen_ui: !include screen-ui.yaml
+  device: !include device.yaml
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  includes:
+    - desk_ui.h
+
+esp32:
+  variant: esp32p4
+  cpu_frequency: 360MHz   # 400 MHz is still experimental in ESPHome
+  flash_size: 16MB
+  engineering_sample: ${older_chip}
+  framework:
+    type: esp-idf
+
+esp_ldo:
+  - {channel: 3, voltage: 2.5V}
+  - {channel: 4, voltage: 2.5V}
+
+psram:
+  speed: 200MHz
+
+# Wi-Fi is a second chip (ESP32-C6). One owner of an early board saw restarts from this link; if that happens, add
+# sdio_frequency: 20MHz here.
+esp32_hosted:
+  variant: esp32c6
+  reset_pin: GPIO32
+  cmd_pin: GPIO19
+  clk_pin: GPIO18
+  d0_pin: GPIO17
+  d1_pin: GPIO16
+  d2_pin: GPIO15
+  d3_pin: GPIO14
+
+i2c:
+  id: touch_bus
+  sda: GPIO45
+  scl: GPIO46
+  frequency: 400kHz
+
+display:
+  - platform: mipi_dsi
+    id: panel
+    model: WAVESHARE-ESP32-P4-WIFI6-TOUCH-LCD-7B   # the same display, as in Elecrow's example
+    reset_pin: GPIO41
+    dimensions: {width: 1024, height: 600}
+    color_order: RGB
+    color_depth: 16
+    auto_clear_enabled: false
+    update_interval: never
+
+touchscreen:
+  - platform: gt911
+    id: touch
+    i2c_id: touch_bus
+    display: panel
+    reset_pin: GPIO40
+    interrupt_pin: GPIO42
+
+output:
+  - {platform: ledc, id: backlight_pwm, pin: GPIO31}
+  - {platform: gpio, id: power_light, pin: {number: GPIO29, inverted: true}}
+
+light:
+  - platform: monochromatic
+    id: backlight
+    name: Screen
+    output: backlight_pwm
+    restore_mode: ALWAYS_ON
+    default_transition_length: 250ms
+
+lvgl:
+  displays: [panel]
+  touchscreens: [touch]
+  buffer_size: 25%

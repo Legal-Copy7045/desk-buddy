@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = [p for p in ROOT.rglob("*.md") if "node_modules" not in p.parts and "out" not in p.parts]
+DOCS = [p for p in ROOT.rglob("*.md") if not {"node_modules", ".esphome"} & set(p.parts) and "out" not in p.parts]
 
 
 def test_changelog_has_this_version():

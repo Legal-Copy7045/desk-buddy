@@ -1,0 +1,39 @@
+# Shared by the real devices: Wi-Fi, encryption and updates. The secrets stay in ESPHome's own secrets.yaml.
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret desk_api_key
+
+ota:
+  - platform: esphome
+    password: !secret desk_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s
+
+safe_mode:
+
+sensor:
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: Restart
+    entity_category: diagnostic
+
+debug:
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: Last restart reason
+      entity_category: diagnostic

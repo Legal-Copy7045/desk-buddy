@@ -1,5 +1,7 @@
-node_modules/
-__pycache__/
-.ruff_cache/
 .esphome/
+.ruff_cache/
+__pycache__/
+firmware/**/secrets.yaml
+firmware/secrets.yaml
+node_modules/
 secrets.yaml

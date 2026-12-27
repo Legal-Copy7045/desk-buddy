@@ -1,0 +1,138 @@
+# One dial: Elecrow CrowPanel 1.46" rotary (ESP32-S3). dial-top.yaml and dial-bottom.yaml set its name and color.
+# Pins and the display's start-up commands are from Elecrow's own ESPHome example; the knob's button and the light
+# ring's pin are from its pin table. Not yet tried on a real dial.
+substitutions:
+  ui: desk::dial
+  sleep_after: 5min
+
+packages:
+  common: !include common.yaml
+  dial_ui: !include dial-ui.yaml
+  device: !include device.yaml
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  includes:
+    - desk_ui.h
+  on_boot:
+    - priority: 900
+      then:
+        - output.turn_on: power_5v
+        - output.turn_on: power_3v3
+        - delay: 150ms
+
+esp32:
+  variant: esp32s3
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+output:
+  - {platform: gpio, id: power_3v3, pin: GPIO1}
+  - {platform: gpio, id: power_5v, pin: GPIO2}
+  - {platform: ledc, id: backlight_pwm, pin: {number: GPIO46, ignore_strapping_warning: true}, frequency: 5000Hz}
+
+light:
+  - platform: monochromatic
+    id: backlight
+    name: Screen
+    output: backlight_pwm
+    restore_mode: ALWAYS_ON
+    default_transition_length: 250ms
+
+sensor:
+  - platform: rotary_encoder
+    id: knob
+    internal: true
+    pin_a: {number: GPIO45, mode: {input: true, pullup: true}, ignore_strapping_warning: true}
+    pin_b: {number: GPIO42, mode: {input: true, pullup: true}}
+    resolution: 1
+    on_clockwise:
+      - lambda: desk::dial.turn(1);
+    on_anticlockwise:
+      - lambda: desk::dial.turn(-1);
+
+binary_sensor:
+  - platform: gpio
+    id: knob_button
+    internal: true
+    pin: {number: GPIO41, inverted: true, mode: {input: true, pullup: true}}
+    filters:
+      - delayed_on_off: 20ms
+    on_click:
+      - {min_length: 20ms, max_length: 600ms, then: [{lambda: desk::dial.press();}]}
+      - {min_length: 700ms, max_length: 5s, then: [{lambda: desk::dial.hold();}]}
+
+spi:
+  mosi_pin: GPIO11
+  clk_pin: GPIO10
+
+display:
+  - platform: mipi_spi
+    id: panel
+    model: CUSTOM
+    cs_pin: GPIO9
+    dc_pin: {number: GPIO3, ignore_strapping_warning: true}
+    reset_pin: GPIO14
+    dimensions: {width: 360, height: 360}
+    data_rate: 40MHz
+    color_order: RGB
+    invert_colors: false
+    auto_clear_enabled: false
+    update_interval: never
+    init_sequence:
+      - [0xDE, 0x00]
+      - [0xDF, 0x98, 0x55]
+      - [0xB2, 0x1F]
+      - [0xB7, 0x00, 0x1D, 0x00, 0x45]
+      - [0xBB, 0x1B, 0x64, 0xC4, 0x1E, 0x3E, 0xF5]
+      - [0xBC, 0x03, 0x20, 0xF3, 0xC0]
+      - [0xC0, 0x22, 0xA1]
+      - [0xC3, 0x00, 0x02, 0x2A, 0x0B, 0x08, 0x48, 0x08, 0x04, 0x62, 0x30, 0x30]
+      - [0xC4, 0x40, 0x00, 0xAD, 0x68, 0x43, 0x07, 0x04, 0x16, 0x43, 0x07, 0x04]
+      - [0xD3, 0x28, 0x13]
+      - [0xD9, 0x00, 0x00, 0xFF, 0x00, 0xF0, 0x00]
+      - [0xDE, 0x01]
+      - [0xB7, 0x13, 0xE7, 0x64, 0x39, 0x06, 0x36, 0x19, 0x1C]
+      - [0xBE, 0x00]
+      - [0xC1, 0x00, 0x4A, 0x80]
+      - [0xC2, 0x00, 0x16, 0xDA, 0xE7]
+      - [0xC7, 0x00, 0x00, 0x00, 0x38, 0x08, 0x08, 0x00, 0x01]
+      - [0xC8, 0x00, 0x00, 0x00, 0x00, 0x15, 0x3B]
+      - [0xC9, 0x00, 0x16, 0x06, 0x04, 0x0A]
+      - [0xCA, 0x08, 0x35, 0x16, 0x1F, 0x1F]
+      - [0xCB, 0x01, 0x16, 0x07, 0x05, 0x0B]
+      - [0xCC, 0x09, 0x35, 0x16, 0x1F, 0x1F]
+      - [0xCD, 0x01, 0x16, 0x09, 0x0B, 0x05]
+      - [0xCE, 0x07, 0x15, 0x1F, 0x16, 0x1F]
+      - [0xCF, 0x00, 0x16, 0x08, 0x0A, 0x04]
+      - [0xD0, 0x06, 0x15, 0x1F, 0x16, 0x1F]
+      - [0xD1, 0x02, 0x30]
+      - [0xD2, 0x02, 0x03, 0x52, 0xDF, 0xDD]
+      - [0xD3, 0x3B, 0x04, 0x48]
+      - [0xD5, 0x10, 0x10, 0x07, 0x07, 0x0F, 0x94, 0x26]
+      - [0xD6, 0x00, 0x00, 0x40]
+      - [0xD7, 0x00, 0x00, 0x20]
+      - [0xDE, 0x02]
+      - [0xB6, 0x1C]
+      - [0xDE, 0x00]
+      - [0x4D, 0x00]
+      - [0x4E, 0x00]
+      - [0x4F, 0x00]
+      - [0x4C, 0x01]
+      - [0x4C, 0x00]
+      - [0x35]
+      - [0x11]
+      - delay 120ms
+      - [0x29]
+      - delay 20ms
+
+lvgl:
+  displays: [panel]
+  buffer_size: 50%

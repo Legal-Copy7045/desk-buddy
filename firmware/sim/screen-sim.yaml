@@ -1,0 +1,25 @@
+# The big screen on a computer (an SDL window), driven by regression/simulate.py. Made-up data only.
+substitutions:
+  ui: desk::screen
+  sleep_after: 5min
+  clock_platform: host
+packages:
+  common: !include ../common.yaml
+  screen_ui: !include ../screen-ui.yaml
+esphome:
+  name: desk-screen
+  includes: [../desk_ui.h]
+host:
+logger: {level: INFO}
+api: {port: 16053}
+display:
+  - {platform: sdl, id: panel, dimensions: {width: 1024, height: 600}, auto_clear_enabled: false, update_interval: never}
+touchscreen:
+  - {platform: sdl, id: touch, sdl_id: panel}
+output:
+  - {platform: template, id: backlight_pwm, type: float, write_action: [{lambda: ""}]}
+light:
+  - {platform: monochromatic, id: backlight, output: backlight_pwm, name: Screen}
+lvgl:
+  displays: [panel]
+  touchscreens: [touch]

@@ -1,10 +1,12 @@
 # Desk Buddy
 
 A whole-house desk panel: a 7" ESP32-P4 touchscreen and two ESP32-S3 rotary dials on ESPHome, with Home Assistant
-doing the work. Design stage: nothing has been built on hardware yet, so never write that something works on a device
+doing the work. Design stage: nothing has run on hardware yet, so never write that something works on a device
 until it has been tried on one.
 
 - `prototype/index.html`: the clickable design, one file, made-up data. `hardware/`: the shopping list.
+- `custom_components/desk_buddy/panel.py`: every rule about what a touch or turn may do; the devices decide nothing.
+  `firmware/desk_ui.h`: what they draw. `firmware/sim/` + `regression/simulate.py`: both running on a computer.
 - Check: `python3 regression/run.py check`; everything: `python3 regression/run.py` (needs Playwright).
 
 ## Rules

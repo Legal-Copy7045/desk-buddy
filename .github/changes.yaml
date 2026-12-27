@@ -2,6 +2,7 @@
 ignore: ['^docs/', '^hardware/', '\.md$', '^\.claude/', '^LICENSE$', '^VERSION$', '^ruff\.toml$', '^regression/(?!page/)']
 shared: ['^\.github/']
 groups:
+  firmware: ['^firmware/', '^custom_components/', '^tests/', '^pytest\.ini$']
   page: ['^prototype/', '^regression/page/', '^package(-lock)?\.json$']
   lockfiles: ['requirements.*\.txt$', 'package-lock\.json$']
 # A changed file that matches nothing above starts every group (safe default).
